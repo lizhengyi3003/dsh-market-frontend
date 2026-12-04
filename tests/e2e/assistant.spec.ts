@@ -1,0 +1,77 @@
+import {expect, test} from '@playwright/test';
+
+test('accepted questions clear the composer and retain selected controls, sources and attribution', async ({
+  page,
+}) => {
+  let body: Record<string, unknown> = {};
+  let complete = false;
+  await page.route('**/api/v1/agent/runs', async route => {
+    body = route.request().postDataJSON();
+    await route.fulfill({json: {id: 'controls-test', status: 'queued'}});
+  });
+  await page.route('**/api/v1/agent/runs/controls-test', route =>
+    route.fulfill({
+      json: {
+        id: 'controls-test',
+        ...body,
+        status: complete ? 'succeeded' : 'running',
+        answer: complete ? '这是来自公开网页的回答。' : null,
+        error: null,
+        model: 'test-model',
+        serviceTier: 'default',
+        createdAt: '2026-12-04T14:00:00Z',
+        sources: complete
+          ? [{title: 'Vue 官方文档', url: 'https://vuejs.org/'}]
+          : [],
+        calls: [],
+      },
+    }),
+  );
+  await page.goto('/assistant');
+  await page.getByRole('button', {name: '联网搜索', exact: true}).click();
+  await page.getByRole('button', {name: 'Fast', exact: true}).click();
+  await page.getByLabel('思考深度').selectOption('high');
+  const input = page.getByLabel('你的问题', {exact: true});
+  await input.fill('请查找 Vue 官方发布记录。');
+  await page.getByRole('button', {name: '发送问题', exact: true}).click();
+  await expect(input).toHaveValue('');
+  await expect(page.locator('.user-prompt')).toContainText(
+    '请查找 Vue 官方发布记录。',
+  );
+  await expect(input).toBeDisabled();
+  expect(body).toEqual({
+    prompt: '请查找 Vue 官方发布记录。',
+    webSearch: true,
+    fast: true,
+    reasoningEffort: 'high',
+  });
+  complete = true;
+  await expect(page.locator('.agent-answer')).toBeVisible();
+  await expect(input).toBeEnabled();
+  await expect(page.locator('.agent-disclaimer')).toHaveText(
+    '内容由AI 生成,请仔细甄别',
+  );
+  await expect(page.locator('.agent-disclaimer')).toHaveCSS(
+    'color',
+    'rgb(255, 255, 255)',
+  );
+  await expect(page.getByRole('link', {name: 'Vue 官方文档'})).toHaveAttribute(
+    'href',
+    'https://vuejs.org/',
+  );
+  await expect(page.locator('.assistant-response')).toContainText(
+    'Fast 请求已回落标准档',
+  );
+});
+
+test('a rejected submission preserves the draft', async ({page}) => {
+  await page.route('**/api/v1/agent/runs', route =>
+    route.fulfill({status: 503, json: {message: '临时无法提交'}}),
+  );
+  await page.goto('/assistant');
+  const input = page.getByLabel('你的问题', {exact: true});
+  await input.fill('保留这条草稿');
+  await page.getByRole('button', {name: '发送问题', exact: true}).click();
+  await expect(page.getByRole('alert')).toHaveText('临时无法提交');
+  await expect(input).toHaveValue('保留这条草稿');
+});

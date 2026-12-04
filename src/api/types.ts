@@ -112,6 +112,11 @@ export interface AgentRun {
   answer: string | null;
   error: string | null;
   model: string;
+  webSearch: boolean;
+  reasoningEffort: string;
+  fast: boolean;
+  serviceTier: string | null;
+  sources: {title: string; url: string}[];
   createdAt: string;
   calls: {
     id: string;

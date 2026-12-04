@@ -719,6 +719,15 @@ export interface operations {
       content: {
         'application/json': {
           prompt: string;
+          /** @default false */
+          webSearch?: boolean;
+          /**
+           * @default low
+           * @enum {string}
+           */
+          reasoningEffort?: 'low' | 'medium' | 'high' | 'xhigh';
+          /** @default false */
+          fast?: boolean;
         };
       };
     };

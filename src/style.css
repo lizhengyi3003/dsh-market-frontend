@@ -1556,12 +1556,76 @@ pre.code-block {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
+  gap: 10px;
+  flex-wrap: wrap;
   margin-top: 10px;
 }
 .assistant-composer small {
   font-size: 0.75rem;
   color: #9baa8d;
+}
+.composer-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.composer-toggle,
+.reasoning-select {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  border: 1px solid #e1e6e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #607366;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+.composer-toggle:hover,
+.reasoning-select:hover {
+  border-color: #b9cbbf;
+  background: #f4f8f5;
+}
+.composer-toggle.active {
+  background: #e6f2ed;
+  border-color: #9bc3af;
+  color: #1d6e52;
+}
+.fast-toggle.active {
+  background: #f7f1df;
+  border-color: #d8c58e;
+  color: #866314;
+}
+.reasoning-select select {
+  width: auto;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  appearance: none;
+  cursor: pointer;
+}
+.reasoning-select:focus-within {
+  outline: 2px solid #2f8064;
+  outline-offset: 2px;
+}
+.reasoning-select select:focus {
+  outline: none;
+  box-shadow: none;
+}
+.composer-caption {
+  display: block;
+  margin-top: 10px;
+}
+.assistant-send {
+  margin-left: auto;
 }
 .trace-empty {
   font-size: 0.76rem;
@@ -1623,10 +1687,44 @@ pre.code-block {
   font-size: 0.75rem;
 }
 .agent-disclaimer {
+  display: table;
+  max-width: 100%;
   margin: 0 0 10px;
-  color: #737373;
-  font-size: 0.8125rem;
-  line-height: 1.6;
+  padding: 4px 9px;
+  border: 1px solid #6f756f;
+  border-radius: 999px;
+  background: #6f756f;
+  color: #fff;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}
+.agent-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 16px;
+}
+.agent-sources .trace-label {
+  flex-basis: 100%;
+}
+.agent-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  border: 1px solid #e2e8e2;
+  border-radius: 999px;
+  padding: 5px 9px;
+  color: #577260;
+  background: #f7faf7;
+  font-size: 0.75rem;
+}
+.agent-sources a span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .agent-working {
   font-size: 0.78rem;
