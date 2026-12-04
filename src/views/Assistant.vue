@@ -56,9 +56,9 @@ const running = computed(
     <div>
       <div class="eyebrow small">FIND WITH CONTEXT</div>
       <h1>少一点寻找，<span class="accent-text">多一点可能。</span></h1>
-      <p>告诉助手你想做什么，它会从真实本地目录里寻找答案。</p>
+      <p>聊聊你的问题，也可以让助手从真实本地目录中查找和比较插件。</p>
     </div>
-    <span class="soft-badge"><Sparkles :size="15" />工具调用可核验</span>
+    <span class="soft-badge"><Sparkles :size="15" />自由提问 · 只读工具</span>
   </div>
   <div class="assistant-layout">
     <section class="panel assistant-main">
@@ -66,7 +66,7 @@ const running = computed(
         <span class="assistant-symbol"><Sparkles :size="32" /></span>
         <h2>你的下一个工具，从一个问题开始。</h2>
         <p>
-          描述用途、比较插件，或查找某个版本。<br />每次推荐都附上真实来源和工具记录。
+          可以自由提问，也可以描述用途、比较插件，或查找某个版本。<br />插件查询的真实工具记录会显示在右侧。
         </p>
         <div class="suggestions">
           <button
@@ -92,10 +92,13 @@ const running = computed(
             </p>
             <div v-else-if="running" class="agent-working" role="status">
               <span class="working-dots"><i></i><i></i><i></i></span
-              >正在检索本地目录并核对版本…
+              >正在思考，按需查询本地目录…
             </div>
             <p v-if="run.data.value?.answer" class="agent-answer">
               {{ run.data.value.answer }}
+            </p>
+            <p v-if="run.data.value?.answer" class="agent-disclaimer">
+              内容由AI 生成,请仔细甄别
             </p>
             <p v-if="run.data.value?.error" class="error-message">
               {{ run.data.value.error }}
@@ -111,23 +114,22 @@ const running = computed(
         {{ error }}
       </p>
       <form class="assistant-composer" @submit.prevent="submit()">
-        <label class="sr-only" for="agent-prompt">你想用插件完成什么</label
+        <label class="sr-only" for="agent-prompt">你的问题</label
         ><textarea
           id="agent-prompt"
           v-model="prompt"
           rows="3"
-          maxlength="1200"
-          placeholder="例如：我需要一个可以做本地数学计算的插件…"
+          placeholder="输入任何问题，或描述你需要的插件…"
           :disabled="running"
         ></textarea>
         <div>
-          <small>基于本地目录 · 不自动安装插件</small
+          <small>自由提问 · 工具只读取本站目录</small
           ><button
             class="button primary"
-            :disabled="running || prompt.trim().length < 2"
+            :disabled="running || !prompt.trim()"
             type="submit"
           >
-            <Send :size="15" />{{ running ? '正在核对…' : '发送问题' }}
+            <Send :size="15" />{{ running ? '正在回答…' : '发送问题' }}
           </button>
         </div>
       </form>
@@ -162,9 +164,11 @@ const running = computed(
         <ShieldCheck :size="21" />
         <h3>有依据，也有边界</h3>
         <p>
-          推荐仅来自实际检索结果。上游未声明的兼容信息会如实标注，安装前仍需核对来源。
+          可以讨论各种话题。查询插件时使用本站真实目录，工具只提供搜索、详情和对比，不执行安装或修改。
         </p>
-        <p><Clock3 :size="14" />有调用额度与超时限制；普通搜索始终可用。</p>
+        <p>
+          <Clock3 :size="14" />不设每日或每小时提问额度；单次任务保留超时保护。
+        </p>
       </section>
     </aside>
   </div>

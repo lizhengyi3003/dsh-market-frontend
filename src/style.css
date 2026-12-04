@@ -1622,6 +1622,12 @@ pre.code-block {
 .assistant-response small {
   font-size: 0.75rem;
 }
+.agent-disclaimer {
+  margin: 0 0 10px;
+  color: #737373;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
 .agent-working {
   font-size: 0.78rem;
   color: #8da174;
