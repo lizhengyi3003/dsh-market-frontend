@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {AlertCircle, Inbox, LoaderCircle} from 'lucide-vue-next';
+import {AlertCircle, Inbox, LoaderCircle} from '@lucide/vue';
 defineProps<{
   loading?: boolean;
   error?: string;

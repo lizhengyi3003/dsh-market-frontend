@@ -8,7 +8,7 @@ import {
   useId,
   watch,
 } from 'vue';
-import {Check, ChevronDown} from 'lucide-vue-next';
+import {Check, ChevronDown} from '@lucide/vue';
 
 const props = defineProps<{
   modelValue: string;

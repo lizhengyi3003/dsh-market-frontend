@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed, onBeforeUnmount, ref, watch} from 'vue';
-import {Mail, ShieldCheck} from 'lucide-vue-next';
+import {Mail, ShieldCheck} from '@lucide/vue';
 import {api, errorMessage} from '../api/client';
 import BehaviorCaptcha from './BehaviorCaptcha.vue';
 

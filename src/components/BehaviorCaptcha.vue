@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue';
-import {Check, RefreshCw, ShieldCheck, X} from 'lucide-vue-next';
+import {Check, RefreshCw, ShieldCheck, X} from '@lucide/vue';
 import {api, errorMessage} from '../api/client';
 
 interface CaptchaChallenge {
