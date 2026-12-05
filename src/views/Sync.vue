@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue';
 import {useQuery, useQueryClient} from '@tanstack/vue-query';
-import {
-  CheckCircle2,
-  ExternalLink,
-  RefreshCw,
-  RotateCcw,
-} from '@lucide/vue';
+import {CheckCircle2, ExternalLink, RefreshCw, RotateCcw} from '@lucide/vue';
 import {api, errorMessage, formatBytes, formatDate} from '../api/client';
 import type {Source, SyncTask} from '../api/types';
 import StatusPanel from '../components/StatusPanel.vue';
