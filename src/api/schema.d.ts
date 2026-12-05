@@ -540,7 +540,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Get email login availability and administrator MFA state */
+    /** Get email and human-verification service availability */
     get: operations['IdentityController_options'];
     put?: never;
     post?: never;

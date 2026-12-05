@@ -17,7 +17,6 @@ test('registers with a password after the Go slider and one-time email code', as
       json: {
         emailAvailable: true,
         captchaAvailable: true,
-        adminEmailRequired: false,
       },
     }),
   );
@@ -111,7 +110,6 @@ test('logs in with the existing email-password session contract', async ({
       json: {
         emailAvailable: true,
         captchaAvailable: true,
-        adminEmailRequired: false,
       },
     }),
   );

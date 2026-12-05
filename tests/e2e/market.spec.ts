@@ -76,48 +76,40 @@ test('mobile navigation and core pages do not overflow', async ({page}) => {
   ).toBeVisible();
 });
 
-test('administrator bootstrap uses an API session and keeps its password out of browser storage', async ({
+test('administrator login has no public bootstrap or role-promotion path', async ({
   page,
 }) => {
-  let sessionIssued = false;
-  let loginBody: Record<string, unknown> = {};
   await page.route('**/api/v1/auth/options', route =>
     route.fulfill({
       json: {
         emailAvailable: true,
         captchaAvailable: true,
-        adminEmailRequired: false,
       },
     }),
   );
   await page.route('**/api/v1/auth/session', route =>
+    route.fulfill({status: 401, json: {message: 'unauthenticated'}}),
+  );
+  await page.route('**/api/v1/identity/captcha', route =>
     route.fulfill({
-      status: sessionIssued ? 200 : 401,
-      json: sessionIssued
-        ? {
-            authenticated: true,
-            bootstrap: true,
-            user: null,
-            permissions: ['users.manage'],
-          }
-        : {message: 'unauthenticated'},
+      json: {
+        captchaKey: 'opaque-captcha-key-123456',
+        image: 'data:image/png;base64,aGVsbG8=',
+        thumb: 'data:image/png;base64,aGVsbG8=',
+        width: 300,
+        height: 220,
+        thumbWidth: 60,
+        thumbHeight: 60,
+      },
     }),
   );
-  await page.route('**/api/v1/auth/login', async route => {
-    loginBody = route.request().postDataJSON();
-    sessionIssued = true;
-    await route.fulfill({json: {authenticated: true}});
-  });
-  await page.route('**/api/v1/admin/users**', route =>
-    route.fulfill({json: {items: [], total: 0, page: 1, pages: 0}}),
-  );
-  await page.goto('/admin');
-  await page
-    .getByLabel('首次设置引导密码')
-    .fill('test-only-bootstrap-password');
-  await page.getByRole('button', {name: '登录控制台', exact: true}).click();
-  await expect(page.getByRole('heading', {name: '管理概览'})).toBeVisible();
-  expect(loginBody).toEqual({password: 'test-only-bootstrap-password'});
+  await page.goto('/admin/login');
+  await expect(page.getByLabel('管理员账号密码')).toBeVisible();
+  await expect(page.getByLabel('邮箱地址')).toBeVisible();
+  await expect(page.getByText(/首次设置|引导密码|提升为管理员/)).toHaveCount(0);
+  await expect(
+    page.getByRole('button', {name: '验证并进入管理后台'}),
+  ).toHaveCount(0);
   expect(await page.evaluate(() => Object.keys(localStorage).length)).toBe(0);
 });
 

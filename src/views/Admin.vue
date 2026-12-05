@@ -46,8 +46,8 @@ const options = useQuery({
     api<{
       emailAvailable: boolean;
       captchaAvailable: boolean;
-      adminEmailRequired: boolean;
     }>('/auth/options'),
+  enabled: isLogin,
 });
 onMounted(async () => {
   if (!isLogin.value) return;
@@ -95,7 +95,6 @@ async function changeRole(
     });
     await session.check();
     await identity.check();
-    await options.refetch();
     password.value = '';
     roleCandidate.value = undefined;
     success.value = '权限已更新，受影响的管理会话已失效。';
@@ -173,46 +172,30 @@ function roleLabel(role: string) {
     <span class="assistant-symbol"><LockKeyhole :size="28" /></span>
     <h2>管理员登录</h2>
     <p class="muted">
-      使用管理员账号完成邮箱验证。首次初始化时使用部署配置的引导密码。
+      使用已由服务器端创建的管理员账号、密码和邮箱验证码登录。
     </p>
-    <form
-      class="stack-form"
-      @submit.prevent="!options.data.value?.adminEmailRequired && login()"
-    >
-      <label
-        >{{
-          options.data.value?.adminEmailRequired
-            ? '管理员账号密码'
-            : '首次设置引导密码'
-        }}<input
+    <div class="stack-form">
+      <label>
+        管理员账号密码
+        <input
           v-model="password"
           type="password"
           autocomplete="current-password"
           required
           maxlength="300"
           placeholder="输入管理员密码"
-      /></label>
+        />
+      </label>
       <p v-if="error" class="error-message" role="alert">
         {{ error }}
       </p>
-      <button
-        v-if="!options.data.value?.adminEmailRequired"
-        class="button primary full-width"
-        :disabled="busy || options.isPending.value"
-      >
-        {{ busy ? '正在验证…' : '登录控制台' }}
-      </button>
-    </form>
-    <fieldset
-      v-if="options.data.value?.adminEmailRequired"
-      class="identity-fields"
-      :disabled="busy"
-    >
+    </div>
+    <fieldset class="identity-fields" :disabled="busy">
       <EmailCodeForm
         admin
         :password="password"
-        :available="options.data.value.emailAvailable"
-        :captcha-available="options.data.value.captchaAvailable"
+        :available="options.data.value?.emailAvailable ?? false"
+        :captcha-available="options.data.value?.captchaAvailable ?? false"
         @verified="login"
       />
     </fieldset>
@@ -224,11 +207,8 @@ function roleLabel(role: string) {
   </section>
   <template v-else-if="session.authenticated">
     <div class="info-banner">
-      <ShieldCheck :size="20" /><span>{{
-        session.bootstrap
-          ? '首次设置会话：请先将自己的已验证账户提升为管理员。'
-          : `已通过 ${session.user?.email || '管理账户'} 登录。`
-      }}</span
+      <ShieldCheck :size="20" /><span
+        >已通过 {{ session.user?.email || '管理账户' }} 登录。</span
       ><button class="text-button" @click="logout">
         <LogOut :size="15" />退出登录
       </button>

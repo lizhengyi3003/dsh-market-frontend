@@ -26,7 +26,6 @@ const options = useQuery({
     api<{
       emailAvailable: boolean;
       captchaAvailable: boolean;
-      adminEmailRequired: boolean;
     }>('/auth/options'),
 });
 
