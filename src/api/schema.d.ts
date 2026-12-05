@@ -406,6 +406,39 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/identity/captcha': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a generic human-verification challenge */
+    get: operations['IdentityController_captcha'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/identity/captcha/check': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['IdentityController_checkCaptcha'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/identity/codes': {
     parameters: {
       query?: never;
@@ -422,6 +455,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/identity/register': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Register a user after verifying a one-time code */
+    post: operations['IdentityController_register'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/identity/login': {
     parameters: {
       query?: never;
@@ -432,6 +482,23 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['IdentityController_login'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/identity/password/reset': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reset a user password with a verified email code */
+    post: operations['IdentityController_resetPassword'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1011,6 +1078,40 @@ export interface operations {
       };
     };
   };
+  IdentityController_captcha: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IdentityController_checkCaptcha: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   IdentityController_request: {
     parameters: {
       query?: never;
@@ -1023,13 +1124,40 @@ export interface operations {
         'application/json': {
           /** Format: email */
           email: string;
-          /**
-           * @default user
-           * @enum {string}
-           */
-          purpose?: 'user' | 'admin';
+          /** @enum {string} */
+          purpose: 'register' | 'reset' | 'admin';
           /** Format: password */
           password?: string;
+          captchaKey: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IdentityController_register: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: email */
+          email: string;
+          /** Format: uuid */
+          challengeId: string;
+          code: string;
+          /** Format: password */
+          password: string;
         };
       };
     };
@@ -1054,9 +1182,37 @@ export interface operations {
         'application/json': {
           /** Format: email */
           email: string;
+          /** Format: password */
+          password: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  IdentityController_resetPassword: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: email */
+          email: string;
           /** Format: uuid */
           challengeId: string;
           code: string;
+          /** Format: password */
+          password: string;
         };
       };
     };

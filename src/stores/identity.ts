@@ -20,15 +20,11 @@ export const useIdentity = defineStore('identity', () => {
       ready.value = true;
     }
   }
-  async function login(input: {
-    email: string;
-    challengeId: string;
-    code: string;
-  }) {
+  async function login(email: string, password: string) {
     user.value = (
       await api<{user: UserIdentity}>('/identity/login', {
         method: 'POST',
-        body: JSON.stringify(input),
+        body: JSON.stringify({email, password}),
       })
     ).user;
   }

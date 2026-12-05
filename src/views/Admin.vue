@@ -33,9 +33,11 @@ interface ManagedUser {
 const options = useQuery({
   queryKey: ['auth-options'],
   queryFn: () =>
-    api<{emailAvailable: boolean; adminEmailRequired: boolean}>(
-      '/auth/options',
-    ),
+    api<{
+      emailAvailable: boolean;
+      captchaAvailable: boolean;
+      adminEmailRequired: boolean;
+    }>('/auth/options'),
 });
 const users = useQuery({
   queryKey: ['admin-users', userPage, appliedUserSearch],
@@ -155,6 +157,7 @@ async function logout() {
         admin
         :password="password"
         :available="options.data.value.emailAvailable"
+        :captcha-available="options.data.value.captchaAvailable"
         @verified="login"
       />
     </fieldset>

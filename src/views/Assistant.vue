@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Sparkles,
   Zap,
+  X,
 } from 'lucide-vue-next';
 import {api, errorMessage, formatDate} from '../api/client';
 import type {AgentRun} from '../api/types';
@@ -134,6 +135,13 @@ const running = computed(
     aria-describedby="assistant-login-description"
     @cancel.prevent
   >
+    <RouterLink
+      class="icon-button assistant-login-cancel"
+      to="/"
+      aria-label="取消并返回首页"
+    >
+      <X :size="19" />
+    </RouterLink>
     <span class="assistant-symbol"><LockKeyhole :size="26" /></span>
     <div class="eyebrow small">ACCOUNT REQUIRED</div>
     <h2 id="assistant-login-title">请先登录，再使用 AI 助手</h2>

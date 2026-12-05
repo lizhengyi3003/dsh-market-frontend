@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {onBeforeUnmount, ref, useId} from 'vue';
 import {ChevronDown} from 'lucide-vue-next';
+import {animateDisclosure} from '../motion';
 const expanded = ref(false);
 const id = useId();
 const content = ref<HTMLDivElement>();
@@ -11,22 +12,7 @@ function toggle() {
   const height = element.getBoundingClientRect().height;
   animation?.cancel();
   expanded.value = !expanded.value;
-  const next = expanded.value ? element.scrollHeight : 0;
-  element.style.height = `${next}px`;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    element.style.height = expanded.value ? 'auto' : '0px';
-    return;
-  }
-  animation = element.animate(
-    [
-      {height: `${height}px`, opacity: expanded.value ? 0.4 : 1},
-      {height: `${next}px`, opacity: expanded.value ? 1 : 0.4},
-    ],
-    {duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)'},
-  );
-  animation.onfinish = () => {
-    element.style.height = expanded.value ? 'auto' : '0px';
-  };
+  animation = animateDisclosure(element, expanded.value, height);
 }
 onBeforeUnmount(() => animation?.cancel());
 </script>

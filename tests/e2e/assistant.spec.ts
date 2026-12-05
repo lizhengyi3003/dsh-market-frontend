@@ -128,6 +128,21 @@ test('guests see a login gate before they can use the assistant', async ({
   expect(box!.x + box!.width).toBeLessThanOrEqual(390);
 });
 
+test('the login gate cancel button returns guests to the public market', async ({
+  page,
+}) => {
+  await page.route('**/api/v1/identity/session', route =>
+    route.fulfill({json: {user: null}}),
+  );
+  await page.goto('/assistant');
+  await expect(
+    page.getByRole('dialog', {name: '请先登录，再使用 AI 助手'}),
+  ).toBeVisible();
+  await page.getByRole('link', {name: '取消并返回首页'}).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('.plugin-card').first()).toBeVisible();
+});
+
 test('Enter sends and Ctrl+Enter inserts a newline without submitting', async ({
   page,
 }) => {
