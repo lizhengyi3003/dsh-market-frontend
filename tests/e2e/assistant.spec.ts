@@ -30,7 +30,10 @@ test('accepted questions clear the composer and retain selected controls, source
   await page.goto('/assistant');
   await page.getByRole('button', {name: '联网搜索', exact: true}).click();
   await page.getByRole('button', {name: 'Fast', exact: true}).click();
-  await page.getByLabel('思考深度').selectOption('high');
+  await page.getByRole('button', {name: '思考深度：轻度'}).click();
+  await page
+    .getByRole('option', {name: '深度 多一些推敲，适合复杂问题', exact: true})
+    .click();
   const input = page.getByLabel('你的问题', {exact: true});
   await input.fill('请查找 Vue 官方发布记录。');
   await page.getByRole('button', {name: '发送问题', exact: true}).click();

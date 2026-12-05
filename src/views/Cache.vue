@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DisclosurePanel from '../components/DisclosurePanel.vue';
 import {ref} from 'vue';
 import {useQuery} from '@tanstack/vue-query';
 import {Database, Download, ShieldCheck, Trash2} from 'lucide-vue-next';
@@ -141,8 +142,8 @@ async function retry(id: string) {
         <p v-if="artifact.error" class="error-message">
           {{ artifact.error }}
         </p>
-        <details v-if="artifact.expectedHash">
-          <summary>完整性校验记录</summary>
+        <DisclosurePanel v-if="artifact.expectedHash">
+          <template #summary>完整性校验记录</template>
           <dl class="metadata-list">
             <dt>预期哈希 · 来自上游</dt>
             <dd class="break-all mono">
@@ -153,7 +154,7 @@ async function retry(id: string) {
               {{ artifact.actualHash || '尚未完成校验' }}
             </dd>
           </dl>
-        </details>
+        </DisclosurePanel>
         <div class="row-actions">
           <a
             v-if="artifact.status === 'ready'"

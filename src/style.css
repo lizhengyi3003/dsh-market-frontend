@@ -795,7 +795,7 @@ select {
     box-shadow 0.2s,
     border-color 0.2s,
     transform 0.2s;
-  animation: card-in 0.35s both;
+  animation: card-in 0.35s backwards;
   animation-delay: calc(var(--card-order) * 25ms);
 }
 .plugin-card:hover {

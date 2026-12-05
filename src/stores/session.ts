@@ -12,10 +12,13 @@ export const useSession = defineStore('session', () => {
       authenticated.value = false;
     }
   }
-  async function login(password: string) {
+  async function login(
+    password: string,
+    verification?: {email: string; challengeId: string; code: string},
+  ) {
     await api('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({password}),
+      body: JSON.stringify({password, ...verification}),
     });
     authenticated.value = true;
   }

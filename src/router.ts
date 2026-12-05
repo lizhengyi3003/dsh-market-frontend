@@ -39,6 +39,11 @@ export const router = createRouter({
       meta: {title: '接入指南'},
     },
     {
+      path: '/account',
+      component: () => import('./views/Account.vue'),
+      meta: {title: '我的账户'},
+    },
+    {
       path: '/admin',
       component: () => import('./views/Admin.vue'),
       meta: {title: '管理控制台'},

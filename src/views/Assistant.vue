@@ -4,7 +4,6 @@ import {useQuery} from '@tanstack/vue-query';
 import {
   Clock3,
   Brain,
-  ChevronDown,
   Code2,
   ExternalLink,
   Globe2,
@@ -16,6 +15,8 @@ import {
 } from 'lucide-vue-next';
 import {api, errorMessage, formatDate} from '../api/client';
 import type {AgentRun} from '../api/types';
+import SelectMenu from '../components/SelectMenu.vue';
+import DisclosurePanel from '../components/DisclosurePanel.vue';
 const prompt = ref(''),
   submittedPrompt = ref(''),
   runId = ref(''),
@@ -25,10 +26,10 @@ const webSearch = ref(false),
   fast = ref(false),
   reasoningEffort = ref('low');
 const reasoningLevels = [
-  {value: 'low', label: '轻度'},
-  {value: 'medium', label: '标准'},
-  {value: 'high', label: '深度'},
-  {value: 'xhigh', label: '极深'},
+  {value: 'low', label: '轻度', description: '更快回应，适合日常问答'},
+  {value: 'medium', label: '标准', description: '兼顾速度与思考的充分程度'},
+  {value: 'high', label: '深度', description: '多一些推敲，适合复杂问题'},
+  {value: 'xhigh', label: '极深', description: '充分分析，可能需要更长时间'},
 ];
 const suggestions = [
   '帮我找一个可以计算数学表达式的插件',
@@ -198,28 +199,15 @@ const running = computed(
             >
               <Globe2 :size="15" /><span>联网搜索</span>
             </button>
-            <label
-              class="reasoning-select"
-              for="reasoning-effort"
-              title="调整模型思考深度"
+            <SelectMenu
+              v-model="reasoningEffort"
+              label="思考深度"
+              :options="reasoningLevels"
+              :disabled="running"
+              compact
             >
-              <Brain :size="15" />
-              <span class="sr-only">思考深度</span>
-              <select
-                id="reasoning-effort"
-                v-model="reasoningEffort"
-                :disabled="running"
-              >
-                <option
-                  v-for="level in reasoningLevels"
-                  :key="level.value"
-                  :value="level.value"
-                >
-                  {{ level.label }}
-                </option>
-              </select>
-              <ChevronDown :size="12" />
-            </label>
+              <template #icon><Brain :size="15" /></template>
+            </SelectMenu>
             <button
               type="button"
               class="composer-toggle fast-toggle"
@@ -254,24 +242,24 @@ const running = computed(
         <p v-if="!run.data.value?.calls.length" class="muted trace-empty">
           助手调用目录工具或联网搜索后，真实参数和结果会显示在这里。
         </p>
-        <details
+        <DisclosurePanel
           v-for="(call, i) in run.data.value?.calls"
           :key="call.id"
           class="tool-call"
         >
-          <summary>
+          <template #summary>
             <span class="tool-number">{{ i + 1 }}</span><span>{{
               call.tool
             }}</span
             ><small>{{
               call.tool === 'web_search' ? '原生联网' : `${call.durationMs} ms`
             }}</small>
-          </summary>
+          </template>
           <strong class="trace-label">参数</strong>
           <pre>{{ JSON.stringify(call.arguments, null, 2) }}</pre>
           <strong class="trace-label">结果</strong>
           <pre>{{ JSON.stringify(call.result, null, 2) }}</pre>
-        </details>
+        </DisclosurePanel>
       </section>
       <section class="panel assistant-note">
         <ShieldCheck :size="21" />

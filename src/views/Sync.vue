@@ -11,6 +11,8 @@ import {
 import {api, errorMessage, formatBytes, formatDate} from '../api/client';
 import type {Source, SyncTask} from '../api/types';
 import StatusPanel from '../components/StatusPanel.vue';
+import SelectMenu from '../components/SelectMenu.vue';
+import DisclosurePanel from '../components/DisclosurePanel.vue';
 import {useSession} from '../stores/session';
 const session = useSession(),
   client = useQueryClient();
@@ -146,23 +148,36 @@ async function resume(id: string) {
   <section v-if="session.authenticated" class="panel">
     <h2>发起同步</h2>
     <form class="inline-form" @submit.prevent="trigger()">
-      <label
-        >来源<select v-model="selectedSource">
-          <option value="">选择来源（默认第一个）</option>
-          <option
-            v-for="source in sources.data.value"
-            :key="source.id"
-            :value="source.id"
-          >
-            {{ source.name }}
-          </option>
-        </select></label
-      ><label
-        >同步模式<select v-model="mode">
-          <option value="incremental">增量 · 复用未变化的数据</option>
-          <option value="full">全量 · 重新获取并发布</option>
-        </select></label
-      ><button class="button primary" :disabled="!!busy">开始同步</button>
+      <div class="form-field">
+        <span>来源</span
+        ><SelectMenu
+          v-model="selectedSource"
+          label="来源"
+          :options="[
+            {value: '', label: '选择来源（默认第一个）'},
+            ...(sources.data.value || []).map(source => ({
+              value: source.id,
+              label: source.name,
+            })),
+          ]"
+        />
+      </div>
+      <div class="form-field">
+        <span>同步模式</span
+        ><SelectMenu
+          v-model="mode"
+          label="同步模式"
+          :options="[
+            {
+              value: 'incremental',
+              label: '增量',
+              description: '复用未变化的数据',
+            },
+            {value: 'full', label: '全量', description: '重新获取并发布'},
+          ]"
+        />
+      </div>
+      <button class="button primary" :disabled="!!busy">开始同步</button>
     </form>
   </section>
   <p v-if="error" class="error-message" role="alert">
@@ -230,8 +245,8 @@ async function resume(id: string) {
         <p v-if="task.error" class="error-message">
           {{ task.error }}
         </p>
-        <details>
-          <summary>查看任务与快照依据</summary>
+        <DisclosurePanel>
+          <template #summary>查看任务与快照依据</template>
           <dl class="metadata-list">
             <dt>任务 ID</dt>
             <dd class="break-all">
@@ -250,7 +265,7 @@ async function resume(id: string) {
               <dd>{{ formatBytes(task.snapshot.byteSize) }}</dd>
             </template>
           </dl>
-        </details>
+        </DisclosurePanel>
         <button
           v-if="
             session.authenticated &&

@@ -13,11 +13,14 @@ import {
   ShieldCheck,
   Sparkles,
   X,
+  UserRound,
 } from 'lucide-vue-next';
 import {useSession} from './stores/session';
+import {useIdentity} from './stores/identity';
 
 const route = useRoute();
 const session = useSession();
+const identity = useIdentity();
 const menu = ref(false);
 const title = computed(() => route.meta.title || '发现插件');
 const links = [
@@ -28,13 +31,16 @@ const links = [
 ];
 onMounted(() => {
   void session.check();
+  void identity.check();
 });
 </script>
 
 <template>
   <a class="skip-link" href="#main">跳转到内容</a>
   <div class="workspace">
-    <div v-if="menu" class="sidebar-backdrop" @click="menu = false"></div>
+    <Transition name="fade"
+      ><div v-if="menu" class="sidebar-backdrop" @click="menu = false"></div
+    ></Transition>
     <aside class="sidebar" :class="{open: menu}">
       <RouterLink to="/" class="brand" @click="menu = false"
         ><span class="brand-symbol"><Boxes :size="24" /></span
@@ -88,6 +94,15 @@ onMounted(() => {
         ><Github :size="19" />开源仓库<ArrowUpRight :size="15" class="nav-tail"
       /></a>
       <div class="sidebar-bottom">
+        <RouterLink
+          to="/account"
+          class="nav-item"
+          :class="{active: route.path === '/account'}"
+          @click="menu = false"
+          ><UserRound :size="19" /><span class="account-nav-label">{{
+            identity.user?.email || '登录 / 注册'
+          }}</span></RouterLink
+        >
         <div class="sidebar-note">
           <ShieldCheck :size="19" /><strong>从来源，到本地。</strong>
           <p>目录可追溯，版本可核验。<br />为每一次发现保留依据。</p>
@@ -108,6 +123,7 @@ onMounted(() => {
           <button
             class="mobile-menu icon-button"
             aria-label="打开导航"
+            :aria-expanded="menu"
             @click="menu = true"
           >
             <Menu :size="22" /></button
@@ -126,7 +142,13 @@ onMounted(() => {
         </div>
       </header>
       <main id="main" class="main-content">
-        <RouterView />
+        <RouterView v-slot="{Component}">
+          <Transition name="page" mode="out-in">
+            <div :key="route.path" class="route-page">
+              <component :is="Component" />
+            </div>
+          </Transition>
+        </RouterView>
       </main>
       <footer class="footer">
         <span>© {{ new Date().getFullYear() }} Feichuan · DSH Market</span
