@@ -6,7 +6,7 @@ import {
   Boxes,
   CircleHelp,
   Database,
-  Github,
+  CodeXml,
   LayoutGrid,
   Menu,
   RefreshCw,
@@ -14,7 +14,7 @@ import {
   Sparkles,
   X,
   UserRound,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import {useSession} from './stores/session';
 import {useIdentity} from './stores/identity';
 
@@ -91,7 +91,9 @@ onMounted(() => {
         href="https://github.com/lizhengyi3003/dsh-market-frontend"
         target="_blank"
         rel="noopener noreferrer"
-        ><Github :size="19" />开源仓库<ArrowUpRight :size="15" class="nav-tail"
+        ><CodeXml :size="19" />开源仓库<ArrowUpRight
+          :size="15"
+          class="nav-tail"
       /></a>
       <div class="sidebar-bottom">
         <RouterLink
