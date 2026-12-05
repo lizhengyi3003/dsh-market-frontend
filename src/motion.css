@@ -1,0 +1,413 @@
+:root {
+  --motion-fast: 150ms;
+  --motion-normal: 240ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.identity-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.role-confirmation {
+  padding: 18px;
+  margin: 16px 0;
+  border: 1px solid #b9cfbf;
+  border-radius: 10px;
+  background: #f1f7f2;
+}
+.user-search {
+  margin-top: 20px;
+}
+.user-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.user-row strong {
+  display: block;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.user-row small {
+  display: block;
+  margin-top: 3px;
+}
+.account-nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-menu {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  width: 100%;
+  max-width: 100%;
+  padding: 8px 11px;
+  border: 1px solid #dfe6e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #607366;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-align: left;
+}
+.select-trigger > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select-trigger:hover,
+.select-trigger.expanded {
+  border-color: #a5c2b3;
+  background: #f4f8f5;
+}
+.select-trigger:focus-visible {
+  outline: 2px solid #4c977c;
+  outline-offset: 3px;
+}
+.select-menu-compact .select-trigger {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+.select-chevron {
+  margin-left: auto;
+  transition: transform var(--motion-normal) var(--motion-ease);
+}
+.expanded .select-chevron {
+  transform: rotate(180deg);
+}
+.select-popup {
+  position: fixed;
+  z-index: 100;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid #dce6df;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow:
+    0 12px 36px #14252220,
+    0 2px 6px #1425220a;
+  color: #334c41;
+  outline: none;
+  transform-origin: top left;
+}
+.select-popup[data-placement='top'] {
+  transform-origin: bottom left;
+}
+.select-heading {
+  display: block;
+  padding: 7px 10px 8px;
+  font-size: 0.6875rem;
+  color: #819188;
+  letter-spacing: 0.06em;
+}
+.select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast),
+    color var(--motion-fast);
+}
+.select-option strong {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.select-option small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.75rem;
+  color: #7c8c83;
+}
+.select-option.highlighted {
+  background: #f0f5f1;
+}
+.select-option.chosen {
+  color: #20745d;
+  background: #edf5ef;
+}
+.select-popup-enter-active,
+.select-popup-leave-active {
+  transition:
+    opacity var(--motion-fast),
+    transform var(--motion-fast) var(--motion-ease);
+}
+.select-popup-enter-from,
+.select-popup-leave-to {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.97);
+}
+.select-popup[data-placement='top'].select-popup-enter-from,
+.select-popup[data-placement='top'].select-popup-leave-to {
+  transform: translateY(4px) scale(0.97);
+}
+.filter-selects .select-menu {
+  max-width: 170px;
+}
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  color: #5e7658;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.form-field .select-menu {
+  width: 100%;
+}
+.inline-form .form-field {
+  flex: 1;
+}
+.stack-form .select-trigger {
+  min-height: 45px;
+}
+
+.disclosure {
+  margin-top: 13px;
+}
+.disclosure-trigger {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 6px 0;
+  background: transparent;
+  color: #748a6d;
+  font-size: 0.75rem;
+  text-align: left;
+}
+.disclosure-trigger > svg:last-child {
+  margin-left: auto;
+  transition: transform var(--motion-normal) var(--motion-ease);
+}
+.disclosure-open .disclosure-trigger > svg:last-child {
+  transform: rotate(180deg);
+}
+.disclosure-content {
+  height: 0;
+  overflow: hidden;
+}
+.disclosure-inner {
+  padding: 1px 0 6px;
+}
+.tool-call .disclosure-trigger small {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: #879780;
+  white-space: nowrap;
+}
+.tool-call .disclosure-trigger > svg:last-child {
+  margin-left: 3px;
+}
+
+.page-enter-active {
+  transition:
+    opacity var(--motion-normal),
+    transform var(--motion-normal) var(--motion-ease);
+}
+.page-leave-active {
+  transition:
+    opacity 100ms,
+    transform 100ms;
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(9px);
+}
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--motion-normal);
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+.tray-enter-active,
+.tray-leave-active {
+  transition:
+    opacity var(--motion-normal),
+    translate var(--motion-normal) var(--motion-ease);
+}
+.tray-enter-from,
+.tray-leave-to {
+  opacity: 0;
+  translate: 0 18px;
+}
+.catalog-move {
+  transition: transform 300ms var(--motion-ease);
+}
+.catalog-enter-active {
+  transition:
+    opacity var(--motion-normal),
+    translate var(--motion-normal) var(--motion-ease);
+}
+.catalog-leave-active {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.catalog-enter-from {
+  opacity: 0;
+  translate: 0 8px;
+}
+.plugin-grid {
+  position: relative;
+}
+
+.button,
+.icon-button,
+.composer-toggle,
+.select-trigger,
+.filter-chip,
+.compare-button,
+.version-row,
+.text-button,
+.tag,
+.suggestions button,
+.agent-sources a {
+  transition:
+    background var(--motion-fast),
+    color var(--motion-fast),
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast),
+    transform var(--motion-fast) var(--motion-ease);
+}
+button:not(:disabled):active,
+a.button:not(.disabled):active {
+  transform: scale(0.97);
+}
+.composer-toggle.active svg,
+.compare-button.selected svg {
+  animation: confirm-choice 200ms var(--motion-ease);
+}
+.nav-item {
+  transition:
+    background var(--motion-normal),
+    color var(--motion-normal),
+    padding-left var(--motion-normal) var(--motion-ease);
+}
+.nav-item:hover {
+  padding-left: 18px;
+}
+.nav-item svg,
+.button svg,
+.text-link svg {
+  transition: transform var(--motion-normal) var(--motion-ease);
+}
+@media (hover: hover) {
+  .button:hover:not(:disabled):not(.disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px #183b2d0c;
+  }
+  .nav-item:hover > svg:first-child {
+    transform: translateX(1px);
+  }
+  .text-link:hover svg {
+    transform: translate(1px, -1px);
+  }
+  .agent-sources a:hover {
+    transform: translateY(-2px);
+  }
+  .hero-art:hover .art-card-front {
+    transform: translateY(-5px) rotate(-5deg);
+  }
+  .hero-art:hover .art-card-back {
+    transform: translateY(2px) rotate(7deg);
+  }
+}
+.art-card,
+.art-floating {
+  transition: transform 500ms var(--motion-ease);
+}
+.sidebar {
+  transition: transform 280ms var(--motion-ease);
+}
+.source-card,
+.cache-row,
+.task-row {
+  transition:
+    border-color var(--motion-normal),
+    box-shadow var(--motion-normal);
+}
+.source-card:hover {
+  border-color: #bbcebd;
+  box-shadow: 0 4px 14px #183b2d07;
+}
+.agent-answer,
+.agent-sources,
+.error-message,
+.success-message {
+  animation: reveal-content 220ms var(--motion-ease) both;
+}
+.search-bar,
+input,
+textarea {
+  transition:
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast),
+    background var(--motion-fast);
+}
+@keyframes reveal-content {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes confirm-choice {
+  50% {
+    transform: scale(1.16);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .page-enter-from,
+  .page-leave-to,
+  .tray-enter-from,
+  .tray-leave-to,
+  .catalog-enter-from,
+  .select-popup-enter-from,
+  .select-popup-leave-to {
+    transform: none !important;
+    translate: none !important;
+  }
+}
