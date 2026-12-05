@@ -122,14 +122,22 @@ async function logout() {
       <h2>{{ identity.user.email }}</h2>
       <p class="muted">
         邮箱已验证 ·
-        {{ identity.user.role === 'admin' ? '管理员身份' : '普通用户' }}
+        {{
+          identity.user.role === 'admin'
+            ? '管理员'
+            : identity.user.role === 'operator'
+              ? '运营人员'
+              : identity.user.role === 'auditor'
+                ? '只读审计员'
+                : '普通用户'
+        }}
       </p>
       <div class="row-actions">
         <RouterLink
-          v-if="identity.user.role === 'admin'"
+          v-if="['admin', 'operator', 'auditor'].includes(identity.user.role)"
           to="/admin"
           class="button primary"
-          >管理员登录</RouterLink
+          >进入管理后台</RouterLink
         >
         <button class="button secondary" @click="logout">
           <LogOut :size="15" />退出账户

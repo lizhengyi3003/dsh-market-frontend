@@ -1,4 +1,5 @@
 import {createRouter, createWebHistory} from 'vue-router';
+import {useSession} from './stores/session';
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -20,13 +21,16 @@ export const router = createRouter({
     },
     {
       path: '/sync',
-      component: () => import('./views/Sync.vue'),
-      meta: {title: '同步中心'},
+      redirect: '/status',
     },
     {
       path: '/cache',
-      component: () => import('./views/Cache.vue'),
-      meta: {title: '文件缓存'},
+      redirect: '/',
+    },
+    {
+      path: '/status',
+      component: () => import('./views/Status.vue'),
+      meta: {title: '目录状态'},
     },
     {
       path: '/assistant',
@@ -44,9 +48,47 @@ export const router = createRouter({
       meta: {title: '我的账户'},
     },
     {
+      path: '/admin/login',
+      component: () => import('./views/Admin.vue'),
+      meta: {title: '管理员登录'},
+    },
+    {
       path: '/admin',
       component: () => import('./views/Admin.vue'),
-      meta: {title: '管理控制台'},
+      meta: {title: '管理概览', requiresAdmin: true},
+    },
+    {
+      path: '/admin/users',
+      component: () => import('./views/Admin.vue'),
+      meta: {
+        title: '用户与权限',
+        requiresAdmin: true,
+        permission: 'users.manage',
+      },
+    },
+    {
+      path: '/admin/sources',
+      component: () => import('./views/Admin.vue'),
+      meta: {
+        title: '来源配置',
+        requiresAdmin: true,
+        permission: 'sources.manage',
+      },
+    },
+    {
+      path: '/admin/sync',
+      component: () => import('./views/Sync.vue'),
+      meta: {title: '同步任务', requiresAdmin: true, permission: 'sync.read'},
+    },
+    {
+      path: '/admin/cache',
+      component: () => import('./views/Cache.vue'),
+      meta: {title: '文件缓存', requiresAdmin: true, permission: 'cache.read'},
+    },
+    {
+      path: '/admin/audit',
+      component: () => import('./views/Audit.vue'),
+      meta: {title: '审计日志', requiresAdmin: true, permission: 'audit.read'},
     },
     {
       path: '/:pathMatch(.*)*',
@@ -55,6 +97,20 @@ export const router = createRouter({
     },
   ],
   scrollBehavior: (_to, _from, saved) => saved || {top: 0},
+});
+router.beforeEach(async to => {
+  if (!to.meta.requiresAdmin) return true;
+  const session = useSession();
+  await session.check();
+  if (!session.authenticated)
+    return {path: '/admin/login', query: {redirect: to.fullPath}};
+  const permission = to.meta.permission;
+  if (
+    typeof permission === 'string' &&
+    !session.permissions.includes(permission)
+  )
+    return {path: '/admin'};
+  return true;
 });
 router.afterEach(to => {
   document.title = `${String(to.meta.title || '市场')} · 飞船 DSH Market`;

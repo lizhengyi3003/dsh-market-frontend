@@ -1,38 +1,71 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from 'vue';
-import {useRoute} from 'vue-router';
+import {useRoute, useRouter} from 'vue-router';
 import {
   ArrowUpRight,
   Boxes,
   CircleHelp,
-  Database,
   Github,
   LayoutGrid,
   Menu,
+  ClipboardList,
   RefreshCw,
+  Settings,
   ShieldCheck,
   Sparkles,
   X,
   UserRound,
+  Users,
+  LogOut,
 } from 'lucide-vue-next';
 import {useSession} from './stores/session';
 import {useIdentity} from './stores/identity';
 
 const route = useRoute();
+const router = useRouter();
 const session = useSession();
 const identity = useIdentity();
 const menu = ref(false);
 const title = computed(() => route.meta.title || '发现插件');
-const links = [
+const isAdminArea = computed(() => route.path.startsWith('/admin'));
+const publicLinks = [
   {to: '/', label: '发现插件', icon: LayoutGrid},
-  {to: '/sync', label: '同步中心', icon: RefreshCw},
-  {to: '/cache', label: '文件缓存', icon: Database},
+  {to: '/status', label: '目录状态', icon: RefreshCw},
   {to: '/assistant', label: 'AI 助手', icon: Sparkles},
 ];
+const adminLinks = computed(() =>
+  session.authenticated
+    ? [
+        {to: '/admin', label: '管理概览', icon: LayoutGrid},
+        ...(session.permissions.includes('users.manage')
+          ? [{to: '/admin/users', label: '用户与权限', icon: Users}]
+          : []),
+        ...(session.permissions.includes('sources.manage')
+          ? [{to: '/admin/sources', label: '来源配置', icon: Settings}]
+          : []),
+        ...(session.permissions.includes('sync.read')
+          ? [{to: '/admin/sync', label: '同步任务', icon: RefreshCw}]
+          : []),
+        ...(session.permissions.includes('cache.read')
+          ? [{to: '/admin/cache', label: '文件缓存', icon: ClipboardList}]
+          : []),
+        ...(session.permissions.includes('audit.read')
+          ? [{to: '/admin/audit', label: '审计日志', icon: ClipboardList}]
+          : []),
+      ]
+    : [],
+);
+const links = computed(() =>
+  isAdminArea.value ? adminLinks.value : publicLinks,
+);
 onMounted(() => {
   void session.check();
   void identity.check();
 });
+async function leaveAdmin() {
+  await session.logout();
+  await router.replace('/admin/login');
+}
 </script>
 
 <template>
@@ -42,7 +75,16 @@ onMounted(() => {
       ><div v-if="menu" class="sidebar-backdrop" @click="menu = false"></div
     ></Transition>
     <aside class="sidebar" :class="{open: menu}">
-      <RouterLink to="/" class="brand" @click="menu = false"
+      <RouterLink
+        :to="
+          isAdminArea
+            ? session.authenticated
+              ? '/admin'
+              : '/admin/login'
+            : '/'
+        "
+        class="brand"
+        @click="menu = false"
         ><span class="brand-symbol"><Boxes :size="24" /></span
         ><span
           >DSH<span class="brand-sub">MARKET / 飞船</span></span
@@ -55,8 +97,10 @@ onMounted(() => {
       >
         <X :size="22" />
       </button>
-      <div class="nav-label">WORKSPACE</div>
-      <nav aria-label="主导航">
+      <div class="nav-label">
+        {{ isAdminArea ? 'ADMINISTRATION' : 'DISCOVER' }}
+      </div>
+      <nav :aria-label="isAdminArea ? '管理导航' : '市场导航'">
         <RouterLink
           v-for="link in links"
           :key="link.to"
@@ -77,24 +121,29 @@ onMounted(() => {
           ></RouterLink
         >
       </nav>
-      <div class="sidebar-divider"></div>
-      <div class="nav-label">RESOURCES</div>
-      <RouterLink
-        to="/guide"
-        class="nav-item"
-        :class="{active: route.path === '/guide'}"
-        @click="menu = false"
-        ><CircleHelp :size="19" />接入指南</RouterLink
-      >
-      <a
-        class="nav-item"
-        href="https://github.com/lizhengyi3003/dsh-market-frontend"
-        target="_blank"
-        rel="noopener noreferrer"
-        ><Github :size="19" />开源仓库<ArrowUpRight :size="15" class="nav-tail"
-      /></a>
+      <template v-if="!isAdminArea">
+        <div class="sidebar-divider"></div>
+        <div class="nav-label">RESOURCES</div>
+        <RouterLink
+          to="/guide"
+          class="nav-item"
+          :class="{active: route.path === '/guide'}"
+          @click="menu = false"
+          ><CircleHelp :size="19" />接入指南</RouterLink
+        >
+        <a
+          class="nav-item"
+          href="https://github.com/lizhengyi3003/dsh-market-frontend"
+          target="_blank"
+          rel="noopener noreferrer"
+          ><Github :size="19" />开源仓库<ArrowUpRight
+            :size="15"
+            class="nav-tail"
+        /></a>
+      </template>
       <div class="sidebar-bottom">
         <RouterLink
+          v-if="!isAdminArea"
           to="/account"
           class="nav-item"
           :class="{active: route.path === '/account'}"
@@ -103,18 +152,31 @@ onMounted(() => {
             identity.user?.email || '登录 / 注册'
           }}</span></RouterLink
         >
-        <div class="sidebar-note">
+        <div v-if="!isAdminArea" class="sidebar-note">
           <ShieldCheck :size="19" /><strong>从来源，到本地。</strong>
           <p>目录可追溯，版本可核验。<br />为每一次发现保留依据。</p>
         </div>
-        <RouterLink to="/admin" class="admin-link"
+        <RouterLink
+          v-if="!isAdminArea && session.authenticated"
+          to="/admin"
+          class="admin-link"
           ><span class="avatar">F</span
           ><span
-            >Feichuan Market<small>{{
-              session.authenticated ? '管理员已登录' : '公开浏览 · 管理员入口'
-            }}</small></span
+            >管理后台<small>{{ session.user?.email }}</small></span
           ></RouterLink
         >
+        <button
+          v-if="isAdminArea && session.authenticated"
+          class="admin-link"
+          @click="leaveAdmin"
+        >
+          <span class="avatar"><LogOut :size="16" /></span
+          ><span
+            >退出后台<small>{{
+              session.user?.email || '首次设置'
+            }}</small></span
+          >
+        </button>
       </div>
     </aside>
     <div class="main-shell">
@@ -127,12 +189,13 @@ onMounted(() => {
             @click="menu = true"
           >
             <Menu :size="22" /></button
-          ><span class="muted">工作空间</span
+          ><span class="muted">{{ isAdminArea ? '管理后台' : '市场' }}</span
           ><span class="breadcrumb-slash">/</span><strong>{{ title }}</strong>
         </div>
         <div class="topbar-right">
           <span class="version-badge">DSH 0.2.2-rc.5</span
           ><a
+            v-if="!isAdminArea"
             href="/marketplace.json"
             target="_blank"
             rel="noopener noreferrer"
