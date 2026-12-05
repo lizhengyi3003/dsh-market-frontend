@@ -4,7 +4,7 @@ import {api} from '../api/client';
 export interface UserIdentity {
   id: string;
   email: string;
-  role: 'user' | 'admin';
+  role: 'user' | 'admin' | 'operator' | 'auditor';
 }
 export const useIdentity = defineStore('identity', () => {
   const user = ref<UserIdentity | null>(null);
