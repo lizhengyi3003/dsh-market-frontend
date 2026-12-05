@@ -2,10 +2,13 @@
 import {useQuery} from '@tanstack/vue-query';
 import {LogOut, Mail} from 'lucide-vue-next';
 import {ref} from 'vue';
+import {useRoute, useRouter} from 'vue-router';
 import {api, errorMessage} from '../api/client';
 import {useIdentity} from '../stores/identity';
 import EmailCodeForm from '../components/EmailCodeForm.vue';
 const identity = useIdentity();
+const route = useRoute();
+const router = useRouter();
 const busy = ref(false),
   error = ref('');
 const options = useQuery({
@@ -25,6 +28,8 @@ async function login(input: {
   error.value = '';
   try {
     await identity.login(input);
+    if (route.query.redirect === '/assistant')
+      await router.replace('/assistant');
   } catch (e) {
     error.value = errorMessage(e);
   } finally {

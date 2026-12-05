@@ -1483,6 +1483,47 @@ pre.code-block {
   grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
   gap: 23px;
 }
+.assistant-login-gate {
+  max-width: 540px;
+  min-height: 320px;
+  width: min(540px, calc(100vw - 32px));
+  margin: auto;
+  padding: 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+dialog.assistant-login-gate {
+  border: 1px solid var(--line);
+  color: inherit;
+}
+dialog.assistant-login-gate:not([open]) {
+  display: none;
+}
+dialog.assistant-login-gate::backdrop {
+  background: rgb(15 31 26 / 38%);
+  backdrop-filter: blur(3px);
+}
+.assistant-login-gate .assistant-symbol {
+  margin-bottom: 16px;
+}
+.assistant-login-gate .eyebrow {
+  margin-bottom: 7px;
+}
+.assistant-login-gate h2 {
+  color: #263c34;
+}
+.assistant-login-gate > p {
+  margin: 10px 0 20px;
+  color: var(--muted);
+}
+.assistant-login-gate .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 .assistant-main {
   min-height: 590px;
   display: flex;

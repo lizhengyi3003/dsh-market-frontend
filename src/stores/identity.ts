@@ -8,6 +8,7 @@ export interface UserIdentity {
 }
 export const useIdentity = defineStore('identity', () => {
   const user = ref<UserIdentity | null>(null);
+  const ready = ref(false);
   async function check() {
     try {
       user.value = (
@@ -15,6 +16,8 @@ export const useIdentity = defineStore('identity', () => {
       ).user;
     } catch {
       user.value = null;
+    } finally {
+      ready.value = true;
     }
   }
   async function login(input: {
@@ -33,5 +36,5 @@ export const useIdentity = defineStore('identity', () => {
     await api('/identity/logout', {method: 'POST'});
     user.value = null;
   }
-  return {user, check, login, logout};
+  return {user, ready, check, login, logout};
 });

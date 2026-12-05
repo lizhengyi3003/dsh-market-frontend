@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import {computed, ref} from 'vue';
+import {computed, nextTick, onMounted, onUpdated, ref} from 'vue';
 import {useQuery} from '@tanstack/vue-query';
 import {
   Clock3,
+  ArrowRight,
   Brain,
   Code2,
   ExternalLink,
   Globe2,
+  LockKeyhole,
   Search,
   Send,
   ShieldCheck,
@@ -17,6 +19,20 @@ import {api, errorMessage, formatDate} from '../api/client';
 import type {AgentRun} from '../api/types';
 import SelectMenu from '../components/SelectMenu.vue';
 import DisclosurePanel from '../components/DisclosurePanel.vue';
+import {useIdentity} from '../stores/identity';
+const identity = useIdentity();
+const loginDialog = ref<{
+  open: boolean;
+  showModal(): void;
+  close(): void;
+} | null>(null);
+const loginRequired = computed(() => identity.ready && !identity.user);
+function openLoginDialog() {
+  const dialog = loginDialog.value;
+  if (loginRequired.value && dialog && !dialog.open) dialog.showModal();
+}
+onMounted(openLoginDialog);
+onUpdated(openLoginDialog);
 const prompt = ref(''),
   submittedPrompt = ref(''),
   runId = ref(''),
@@ -46,6 +62,10 @@ const run = useQuery({
       : false,
 });
 async function submit(value?: string) {
+  if (!identity.user) {
+    error.value = '请先登录账户后使用 AI 助手。';
+    return;
+  }
   if (running.value) return;
   if (value) prompt.value = value;
   const question = prompt.value.trim();
@@ -71,13 +91,63 @@ async function submit(value?: string) {
     busy.value = false;
   }
 }
+async function onComposerKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Enter' || event.isComposing) return;
+  if (event.ctrlKey || event.metaKey) {
+    event.preventDefault();
+    const textarea = event.currentTarget as unknown as {
+      selectionStart: number;
+      selectionEnd: number;
+      setSelectionRange(start: number, end: number): void;
+    };
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    prompt.value = `${prompt.value.slice(0, start)}\n${prompt.value.slice(end)}`;
+    await nextTick();
+    textarea.setSelectionRange(start + 1, start + 1);
+    return;
+  }
+  if (event.shiftKey) return;
+  event.preventDefault();
+  void submit();
+}
 const running = computed(
   () =>
     busy.value || ['queued', 'running'].includes(run.data.value?.status || ''),
 );
 </script>
 <template>
-  <div class="page-heading">
+  <section
+    v-if="!identity.ready"
+    class="assistant-login-gate panel"
+    role="status"
+  >
+    <span class="assistant-symbol"><LockKeyhole :size="26" /></span>
+    <h2>正在确认登录状态</h2>
+    <p>请稍候，正在安全检查你的账户。</p>
+  </section>
+  <dialog
+    v-else-if="!identity.user"
+    ref="loginDialog"
+    class="assistant-login-gate panel"
+    aria-labelledby="assistant-login-title"
+    aria-describedby="assistant-login-description"
+    @cancel.prevent
+  >
+    <span class="assistant-symbol"><LockKeyhole :size="26" /></span>
+    <div class="eyebrow small">ACCOUNT REQUIRED</div>
+    <h2 id="assistant-login-title">请先登录，再使用 AI 助手</h2>
+    <p id="assistant-login-description">
+      登录后即可提问、联网搜索，并查看每次回答使用的工具记录。
+    </p>
+    <RouterLink
+      class="button primary"
+      :to="{path: '/account', query: {redirect: '/assistant'}}"
+    >
+      登录 / 注册 <ArrowRight :size="16" />
+    </RouterLink>
+  </dialog>
+  <div v-if="identity.user" class="page-heading">
     <div>
       <div class="eyebrow small">FIND WITH CONTEXT</div>
       <h1>少一点寻找，<span class="accent-text">多一点可能。</span></h1>
@@ -85,7 +155,7 @@ const running = computed(
     </div>
     <span class="soft-badge"><Sparkles :size="15" />自由提问 · 只读工具</span>
   </div>
-  <div class="assistant-layout">
+  <div v-if="identity.user" class="assistant-layout">
     <section class="panel assistant-main">
       <div v-if="!runId" class="assistant-welcome">
         <span class="assistant-symbol"><Sparkles :size="32" /></span>
@@ -183,8 +253,10 @@ const running = computed(
           id="agent-prompt"
           v-model="prompt"
           rows="3"
-          placeholder="输入任何问题，或描述你需要的插件…"
+          placeholder="输入问题… Enter 发送，Ctrl+Enter 换行"
+          aria-describedby="assistant-composer-caption"
           :disabled="running"
+          @keydown="onComposerKeydown"
         ></textarea>
         <div class="composer-toolbar">
           <div class="composer-controls">
@@ -228,7 +300,7 @@ const running = computed(
             <Send :size="15" />{{ running ? '正在回答…' : '发送问题' }}
           </button>
         </div>
-        <small class="composer-caption"
+        <small id="assistant-composer-caption" class="composer-caption"
           >自由提问 · 本地工具只读 · 联网可选</small
         >
       </form>
