@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {ref} from 'vue';
 import {useQuery} from '@tanstack/vue-query';
-import {ClipboardList} from 'lucide-vue-next';
+import {ClipboardList} from '@lucide/vue';
 import {api, errorMessage, formatDate} from '../api/client';
 import StatusPanel from '../components/StatusPanel.vue';
 

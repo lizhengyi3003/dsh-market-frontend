@@ -2,7 +2,7 @@
 import {computed} from 'vue';
 import {useRoute} from 'vue-router';
 import {useQuery} from '@tanstack/vue-query';
-import {ArrowLeft, Package} from 'lucide-vue-next';
+import {ArrowLeft, Package} from '@lucide/vue';
 import {api, errorMessage, formatDate} from '../api/client';
 import type {Plugin} from '../api/types';
 import StatusPanel from '../components/StatusPanel.vue';

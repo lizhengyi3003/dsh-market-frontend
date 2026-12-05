@@ -9,7 +9,7 @@ import {
   Search,
   ShieldCheck,
   Trash2,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import {api, errorMessage, formatBytes, formatDate} from '../api/client';
 import type {CachePage} from '../api/types';
 import StatusPanel from '../components/StatusPanel.vue';

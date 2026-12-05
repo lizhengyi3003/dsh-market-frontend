@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {ref} from 'vue';
-import {Check, Copy, ExternalLink, PlugZap} from 'lucide-vue-next';
+import {Check, Copy, ExternalLink, PlugZap} from '@lucide/vue';
 const indexUrl = `${window.location.origin}/marketplace.json`;
 const copied = ref(false),
   error = ref('');

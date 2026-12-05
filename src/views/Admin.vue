@@ -3,7 +3,7 @@ import {onMounted, ref} from 'vue';
 import {computed} from 'vue';
 import {useRoute, useRouter} from 'vue-router';
 import {useQuery, useQueryClient} from '@tanstack/vue-query';
-import {LockKeyhole, LogOut, Plus, ShieldCheck} from 'lucide-vue-next';
+import {LockKeyhole, LogOut, Plus, ShieldCheck} from '@lucide/vue';
 import {useSession} from '../stores/session';
 import {useIdentity} from '../stores/identity';
 import {api, errorMessage} from '../api/client';

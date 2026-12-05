@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {onBeforeUnmount, ref, useId} from 'vue';
-import {ChevronDown} from 'lucide-vue-next';
+import {ChevronDown} from '@lucide/vue';
 import {animateDisclosure} from '../motion';
 const expanded = ref(false);
 const id = useId();

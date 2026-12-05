@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {useQuery} from '@tanstack/vue-query';
-import {CheckCircle2, Clock3, Database, ExternalLink} from 'lucide-vue-next';
+import {CheckCircle2, Clock3, Database, ExternalLink} from '@lucide/vue';
 import {api, errorMessage, formatDate} from '../api/client';
 import type {Source, Stats} from '../api/types';
 import StatusPanel from '../components/StatusPanel.vue';

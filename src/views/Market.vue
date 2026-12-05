@@ -12,7 +12,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   X,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import {api, errorMessage, formatDate} from '../api/client';
 import type {CatalogPage, Source, Stats} from '../api/types';
 import PluginCard from '../components/PluginCard.vue';

@@ -9,7 +9,7 @@ import {
   ExternalLink,
   GitBranch,
   Package,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import {api, errorMessage, formatDate} from '../api/client';
 import type {Plugin} from '../api/types';
 import StatusPanel from '../components/StatusPanel.vue';
