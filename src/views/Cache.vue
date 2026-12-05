@@ -2,7 +2,7 @@
 import DisclosurePanel from '../components/DisclosurePanel.vue';
 import {ref} from 'vue';
 import {useQuery} from '@tanstack/vue-query';
-import {Database, Download, ShieldCheck, Trash2} from 'lucide-vue-next';
+import {Database, Download, ShieldCheck, Trash2} from '@lucide/vue';
 import {api, errorMessage, formatBytes, formatDate} from '../api/client';
 import type {CachePage} from '../api/types';
 import StatusPanel from '../components/StatusPanel.vue';

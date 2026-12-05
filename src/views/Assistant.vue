@@ -15,7 +15,7 @@ import {
   Sparkles,
   Zap,
   X,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import {api, errorMessage, formatDate} from '../api/client';
 import type {AgentRun} from '../api/types';
 import SelectMenu from '../components/SelectMenu.vue';

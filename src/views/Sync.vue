@@ -7,7 +7,7 @@ import {
   ExternalLink,
   RefreshCw,
   RotateCcw,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import {api, errorMessage, formatBytes, formatDate} from '../api/client';
 import type {Source, SyncTask} from '../api/types';
 import StatusPanel from '../components/StatusPanel.vue';

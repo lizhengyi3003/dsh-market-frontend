@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {ref} from 'vue';
 import {useQuery, useQueryClient} from '@tanstack/vue-query';
-import {LockKeyhole, LogOut, Plus, ShieldCheck} from 'lucide-vue-next';
+import {LockKeyhole, LogOut, Plus, ShieldCheck} from '@lucide/vue';
 import {useSession} from '../stores/session';
 import {api, errorMessage} from '../api/client';
 import SelectMenu from '../components/SelectMenu.vue';

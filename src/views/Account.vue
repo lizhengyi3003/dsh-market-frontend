@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {useQuery} from '@tanstack/vue-query';
-import {LogOut, Mail, ShieldCheck} from 'lucide-vue-next';
+import {LogOut, Mail, ShieldCheck} from '@lucide/vue';
 import {nextTick, ref, watch} from 'vue';
 import {useRoute, useRouter} from 'vue-router';
 import {api, errorMessage} from '../api/client';
