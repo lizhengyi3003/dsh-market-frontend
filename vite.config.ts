@@ -1,5 +1,6 @@
 import {defineConfig, type ProxyOptions} from 'vite';
 import vue from '@vitejs/plugin-vue';
+import {cloudflare} from '@cloudflare/vite-plugin';
 
 const apiTarget = process.env.VITE_API_TARGET || 'http://127.0.0.1:4311';
 const apiOrigin = new URL(apiTarget).origin;
@@ -14,7 +15,7 @@ const proxy: ProxyOptions = {
 };
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), cloudflare()],
   server: {
     proxy: {
       '/api': proxy,
