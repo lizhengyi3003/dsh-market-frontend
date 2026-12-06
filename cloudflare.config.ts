@@ -31,7 +31,6 @@ export default ({mode}: ConfigContext) => {
         runWorkerFirst: [
           '/api/*',
           '/npm/*',
-          ...(mode === 'development' ? [] : ['/assets/*']),
           '/marketplace.json',
           '/healthz',
           '/readyz',

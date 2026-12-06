@@ -111,30 +111,14 @@ export default {
     if (containsBlockedDotPath(requestUrl.pathname))
       return new Response(null, {status: 404, headers: securityHeaders});
 
-    if (!shouldProxy(requestUrl.pathname)) {
-      const response = await env.ASSETS.fetch(request);
-      if (
-        requestUrl.pathname.startsWith('/assets/') &&
-        response.headers.get('Content-Type')?.startsWith('text/html')
-      )
-        return new Response(null, {status: 404, headers: securityHeaders});
-
-      const headers = new Headers(response.headers);
-      for (const [name, value] of Object.entries(securityHeaders))
-        headers.set(name, value);
-      if (!headers.has('Cache-Control'))
-        headers.set(
-          'Cache-Control',
-          requestUrl.pathname.startsWith('/assets/')
-            ? 'public, max-age=31536000, immutable'
-            : 'no-cache',
-        );
-
-      return new Response(response.body, {
-        status: response.status,
-        statusText: response.statusText,
-        headers,
+    if (requestUrl.pathname.startsWith('/assets/'))
+      return new Response(null, {
+        status: 404,
+        headers: {...securityHeaders, 'Cache-Control': 'no-store'},
       });
+
+    if (!shouldProxy(requestUrl.pathname)) {
+      return env.ASSETS.fetch(request);
     }
 
     try {

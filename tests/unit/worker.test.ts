@@ -31,12 +31,6 @@ describe('static asset Worker', () => {
   });
 
   it('returns 404 instead of the SPA document for a missing built asset', async () => {
-    assets.fetch.mockResolvedValueOnce(
-      new Response('<!doctype html>', {
-        headers: {'Content-Type': 'text/html; charset=utf-8'},
-      }),
-    );
-
     const response = await worker.fetch(
       new Request('https://dsh-market.feichuan.ltd/assets/missing.js'),
       environment,
@@ -44,27 +38,7 @@ describe('static asset Worker', () => {
 
     expect(response.status).toBe(404);
     expect(await response.text()).toBe('');
-  });
-
-  it('adds safe headers to a built asset served through Worker-first routing', async () => {
-    assets.fetch.mockResolvedValueOnce(
-      new Response('compiled bundle', {
-        headers: {'Content-Type': 'application/javascript'},
-      }),
-    );
-
-    const response = await worker.fetch(
-      new Request('https://dsh-market.feichuan.ltd/assets/app-123.js'),
-      environment,
-    );
-
-    expect(response.status).toBe(200);
-    expect(response.headers.get('Cache-Control')).toBe(
-      'public, max-age=31536000, immutable',
-    );
-    expect(response.headers.get('Content-Security-Policy')).toContain(
-      "default-src 'self'",
-    );
+    expect(assets.fetch).not.toHaveBeenCalled();
   });
 
   it.each(['/../.env', '/%2eenv', '/.git/config', '/api/.private'])(
