@@ -106,12 +106,6 @@
   opacity: 0;
   pointer-events: none;
 }
-.nav-item {
-  transition:
-    background var(--motion-normal),
-    color var(--motion-normal),
-    padding-left var(--motion-normal) var(--motion-ease);
-}
 .tag {
   transition:
     background var(--motion-fast),
