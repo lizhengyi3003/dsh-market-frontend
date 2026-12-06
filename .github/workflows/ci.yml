@@ -63,7 +63,7 @@ jobs:
             printf 'CF_ACCESS_CLIENT_ID=%s\n' "$CF_ACCESS_CLIENT_ID"
             printf 'CF_ACCESS_CLIENT_SECRET=%s\n' "$CF_ACCESS_CLIENT_SECRET"
           } > "$secrets_file"
-          pnpm exec cf deploy --mode production --no-provision --secrets-file "$secrets_file" --tag "$GITHUB_SHA"
+          pnpm exec cf deploy --mode production --no-provision --force --secrets-file "$secrets_file" --tag "$GITHUB_SHA"
 
   deploy-preview:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -94,4 +94,4 @@ jobs:
             printf 'CF_ACCESS_CLIENT_ID=%s\n' "$CF_ACCESS_CLIENT_ID"
             printf 'CF_ACCESS_CLIENT_SECRET=%s\n' "$CF_ACCESS_CLIENT_SECRET"
           } > "$secrets_file"
-          pnpm exec cf deploy --mode preview --no-provision --secrets-file "$secrets_file" --tag "$GITHUB_SHA"
+          pnpm exec cf deploy --mode preview --no-provision --force --secrets-file "$secrets_file" --tag "$GITHUB_SHA"
