@@ -16,16 +16,19 @@ import {
   X,
   UserRound,
   Users,
-  LogOut,
 } from '@lucide/vue';
 import {useSession} from './stores/session';
 import {useIdentity} from './stores/identity';
+import {errorMessage} from './api/client';
+import SidebarAccount from './components/SidebarAccount.vue';
 
 const route = useRoute();
 const router = useRouter();
 const session = useSession();
 const identity = useIdentity();
 const menu = ref(false);
+const leavingAdmin = ref(false);
+const adminLogoutError = ref('');
 const title = computed(() => route.meta.title || '发现插件');
 const isAdminArea = computed(() => route.path.startsWith('/admin'));
 const publicLinks = [
@@ -63,8 +66,18 @@ onMounted(() => {
   void identity.check();
 });
 async function leaveAdmin() {
-  await session.logout();
-  await router.replace('/admin/login');
+  if (leavingAdmin.value) return;
+  leavingAdmin.value = true;
+  adminLogoutError.value = '';
+  try {
+    await session.logout();
+    menu.value = false;
+    await router.replace('/admin/login');
+  } catch (error) {
+    adminLogoutError.value = errorMessage(error);
+  } finally {
+    leavingAdmin.value = false;
+  }
 }
 </script>
 
@@ -156,27 +169,15 @@ async function leaveAdmin() {
           <ShieldCheck :size="19" /><strong>从来源，到本地。</strong>
           <p>目录可追溯，版本可核验。<br />为每一次发现保留依据。</p>
         </div>
-        <RouterLink
-          v-if="!isAdminArea && session.authenticated"
-          to="/admin"
-          class="admin-link"
-          ><span class="avatar">F</span
-          ><span
-            >管理后台<small>{{ session.user?.email }}</small></span
-          ></RouterLink
-        >
-        <button
-          v-if="isAdminArea && session.authenticated"
-          class="admin-link"
-          @click="leaveAdmin"
-        >
-          <span class="avatar"><LogOut :size="16" /></span
-          ><span
-            >退出后台<small>{{
-              session.user?.email || '首次设置'
-            }}</small></span
-          >
-        </button>
+        <SidebarAccount
+          v-if="session.authenticated && session.user"
+          :email="session.user.email"
+          :show-logout="isAdminArea"
+          :busy="leavingAdmin"
+          :error="adminLogoutError"
+          @navigate="menu = false"
+          @logout="leaveAdmin"
+        />
       </div>
     </aside>
     <div class="main-shell">

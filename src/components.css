@@ -38,6 +38,71 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.sidebar-account {
+  min-width: 0;
+  border-top: 1px solid var(--sidebar-line);
+  padding-top: 14px;
+}
+.sidebar-account-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 4px;
+  border-radius: var(--radius-control);
+  color: var(--sidebar-text);
+}
+.sidebar-account-profile:hover {
+  background: var(--sidebar-control);
+}
+.sidebar-account-copy {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+.sidebar-account-copy strong,
+.sidebar-account-copy small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-account-copy strong {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.sidebar-account-copy small {
+  margin-top: 2px;
+  color: var(--sidebar-muted);
+  font-size: 0.75rem;
+}
+.sidebar-account-exit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--sidebar-line);
+  border-radius: var(--radius-control);
+  color: var(--sidebar-text);
+  background: var(--sidebar-control);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.sidebar-account-exit:hover:not(:disabled) {
+  background: var(--sidebar-control-hover);
+}
+.sidebar-account-error {
+  margin-top: 10px;
+  color: #f0c1ba;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
 .select-menu {
   display: inline-flex;
   min-width: 0;

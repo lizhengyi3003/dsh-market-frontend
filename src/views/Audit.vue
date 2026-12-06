@@ -54,7 +54,7 @@ const audit = useQuery({
           <div>
             <h3>{{ entry.action }}</h3>
             <small class="muted"
-              >{{ entry.actor?.email || '首次设置' }} ·
+              >{{ entry.actor?.email || '未关联账号' }} ·
               {{ formatDate(entry.createdAt) }}</small
             >
           </div>

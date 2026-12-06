@@ -10,6 +10,11 @@
   --muted: #768580;
   --line: #e4eae7;
   --sidebar: #142522;
+  --sidebar-text: #e2ece5;
+  --sidebar-muted: #a7baae;
+  --sidebar-line: #344a40;
+  --sidebar-control: #20372f;
+  --sidebar-control-hover: #2d453b;
   --surface: #fff;
   --surface-soft: #f1f6f1;
   --text-primary: #233b36;
@@ -140,6 +145,8 @@ pre {
   display: flex;
   flex-direction: column;
   padding: 33px 19px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .brand {
   display: flex;
@@ -241,15 +248,6 @@ pre {
   color: #a3b39e;
   margin-top: 6px;
 }
-.admin-link {
-  border-top: 1px solid #2a3c35;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 20px 7px 0;
-  font-size: 0.78rem;
-  color: #d7e2da;
-}
 .avatar {
   display: inline-flex;
   align-items: center;
@@ -261,12 +259,6 @@ pre {
   border-radius: 50%;
   font-size: 0.85rem;
   flex-shrink: 0;
-}
-.admin-link small {
-  display: block;
-  color: #93a69a;
-  margin-top: 2px;
-  font-size: 0.75rem;
 }
 .main-shell {
   margin-left: 224px;
