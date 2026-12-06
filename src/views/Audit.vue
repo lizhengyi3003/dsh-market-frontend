@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {ref} from 'vue';
-import {useQuery} from '@tanstack/vue-query';
+import {useAdminQuery} from '../composables/useAdminQuery';
 import {ClipboardList} from '@lucide/vue';
-import {api, errorMessage, formatDate} from '../api/client';
+import {errorMessage, formatDate} from '../api/client';
 import StatusPanel from '../components/StatusPanel.vue';
 
 interface AuditEntry {
@@ -14,12 +14,14 @@ interface AuditEntry {
   actor: {id: string; email: string} | null;
 }
 const page = ref(1);
-const audit = useQuery({
-  queryKey: ['admin-audit', page],
-  queryFn: () =>
-    api<{items: AuditEntry[]; total: number; pages: number}>(
-      `/admin/audit?page=${page.value}`,
-    ),
+const audit = useAdminQuery<{
+  items: AuditEntry[];
+  total: number;
+  pages: number;
+}>({
+  key: () => ['audit', page.value],
+  path: () => `/admin/audit?page=${page.value}`,
+  permission: 'audit.read',
 });
 </script>
 

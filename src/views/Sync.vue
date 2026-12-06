@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue';
-import {useQuery, useQueryClient} from '@tanstack/vue-query';
+import {useQueryClient} from '@tanstack/vue-query';
+import {useAdminQuery} from '../composables/useAdminQuery';
 import {CheckCircle2, ExternalLink, RefreshCw, RotateCcw} from '@lucide/vue';
 import {api, errorMessage, formatBytes, formatDate} from '../api/client';
 import type {Source, SyncTask} from '../api/types';
@@ -10,18 +11,20 @@ import DisclosurePanel from '../components/DisclosurePanel.vue';
 import {useSession} from '../stores/session';
 const client = useQueryClient();
 const session = useSession();
-const selectedSource = ref(''),
-  mode = ref('incremental'),
-  busy = ref(''),
-  error = ref('');
-const sources = useQuery({
-  queryKey: ['sources'],
-  queryFn: () => api<Source[]>('/admin/sources'),
+const selectedSource = ref('');
+const mode = ref('incremental');
+const busy = ref('');
+const error = ref('');
+const sources = useAdminQuery<Source[]>({
+  key: () => ['sources'],
+  path: () => '/admin/sources',
+  permission: 'sources.read',
   refetchInterval: 5000,
 });
-const tasks = useQuery({
-  queryKey: ['sync'],
-  queryFn: () => api<{items: SyncTask[]}>('/admin/sync/status'),
+const tasks = useAdminQuery<{items: SyncTask[]}>({
+  key: () => ['sync'],
+  path: () => '/admin/sync/status',
+  permission: 'sync.read',
   refetchInterval: 2000,
 });
 const active = computed(
@@ -47,7 +50,7 @@ async function trigger(id?: string) {
       method: 'POST',
       body: JSON.stringify({source_id, mode: mode.value}),
     });
-    await client.invalidateQueries({queryKey: ['sync']});
+    await client.invalidateQueries({queryKey: ['admin']});
   } catch (e) {
     error.value = errorMessage(e);
   } finally {

@@ -1,0 +1,5 @@
+Contact: https://github.com/lizhengyi3003/dsh-market-backend/security/policy
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: zh, en
+Canonical: https://dsh-market.feichuan.ltd/.well-known/security.txt
+Policy: https://github.com/lizhengyi3003/dsh-market-backend/security/policy

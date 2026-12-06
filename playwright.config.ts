@@ -11,4 +11,11 @@ export default defineConfig({
   reporter: [['list'], ['json', {outputFile: 'test-results/results.json'}]],
   timeout: 45000,
   workers: 1,
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : {
+        command: 'pnpm dev',
+        url: 'http://127.0.0.1:4300',
+        reuseExistingServer: !process.env.CI,
+      },
 });

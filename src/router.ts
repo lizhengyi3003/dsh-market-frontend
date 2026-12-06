@@ -49,7 +49,7 @@ export const router = createRouter({
     },
     {
       path: '/admin/login',
-      component: () => import('./views/Admin.vue'),
+      component: () => import('./views/AdminLogin.vue'),
       meta: {title: '管理员登录'},
     },
     {
@@ -59,7 +59,7 @@ export const router = createRouter({
     },
     {
       path: '/admin/users',
-      component: () => import('./views/Admin.vue'),
+      component: () => import('./views/AdminUsers.vue'),
       meta: {
         title: '用户与权限',
         requiresAdmin: true,
@@ -68,7 +68,7 @@ export const router = createRouter({
     },
     {
       path: '/admin/sources',
-      component: () => import('./views/Admin.vue'),
+      component: () => import('./views/AdminSources.vue'),
       meta: {
         title: '来源配置',
         requiresAdmin: true,

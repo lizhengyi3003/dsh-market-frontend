@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import DisclosurePanel from '../components/DisclosurePanel.vue';
-import {computed, ref} from 'vue';
-import {useQuery} from '@tanstack/vue-query';
+import {ref} from 'vue';
+import {useAdminQuery} from '../composables/useAdminQuery';
 import {
   Database,
   Download,
@@ -17,27 +17,27 @@ import {useSession} from '../stores/session';
 const session = useSession();
 const keyword = ref('');
 const searchKeyword = ref('');
-const candidates = useQuery({
-  queryKey: ['cache-candidates', searchKeyword],
-  queryFn: () =>
-    api<{
-      items: {
-        id: string;
-        version: string;
-        plugin: {id: string; title: string; packageName: string};
-      }[];
-    }>(
-      `/admin/cache/versions?keyword=${encodeURIComponent(searchKeyword.value)}`,
-    ),
-  enabled: computed(() => searchKeyword.value.length > 0),
+const candidates = useAdminQuery<{
+  items: {
+    id: string;
+    version: string;
+    plugin: {id: string; title: string; packageName: string};
+  }[];
+}>({
+  key: () => ['cache-candidates', searchKeyword.value],
+  path: () =>
+    `/admin/cache/versions?keyword=${encodeURIComponent(searchKeyword.value)}`,
+  permission: 'cache.manage',
+  enabled: () => searchKeyword.value.length > 0,
 });
-const cache = useQuery({
-  queryKey: ['cache'],
-  queryFn: () => api<CachePage>('/cache'),
+const cache = useAdminQuery<CachePage>({
+  key: () => ['cache'],
+  path: () => '/admin/cache',
+  permission: 'cache.read',
   refetchInterval: 3000,
 });
-const busy = ref(''),
-  error = ref('');
+const busy = ref('');
+const error = ref('');
 const labels: Record<string, string> = {
   queued: '等待下载',
   downloading: '下载中',

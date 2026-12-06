@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue';
+import {useClipboard} from '../composables/useClipboard';
 import {useRoute} from 'vue-router';
 import {useQuery} from '@tanstack/vue-query';
 import {
@@ -28,23 +29,17 @@ const version = computed(
     plugin.data.value?.versions?.[0],
 );
 const command = computed(() => {
-  const p = plugin.data.value,
-    v = version.value;
+  const p = plugin.data.value;
+  const v = version.value;
   if (!p || !v) return '';
   const s = v.installSource;
   return `dsh plugin --profile <你的配置名> add '${s.type === 'npm' ? `${p.packageName}@${v.version}` : `git+${s.url}#${s.commit}${s.path ? `&path:/${s.path}` : ''}`}'`;
 });
-const copied = ref(false),
-  actionError = ref('');
-async function copy() {
-  try {
-    await navigator.clipboard.writeText(command.value);
-    copied.value = true;
-    setTimeout(() => (copied.value = false), 1800);
-  } catch {
-    actionError.value = '无法自动复制，请手动选择安装命令。';
-  }
-}
+const {
+  copied,
+  error: actionError,
+  copy,
+} = useClipboard(() => command.value, '无法自动复制，请手动选择安装命令。');
 </script>
 <template>
   <RouterLink to="/" class="back-link"

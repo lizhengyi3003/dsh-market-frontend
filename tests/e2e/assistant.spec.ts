@@ -140,7 +140,7 @@ test('the login gate cancel button returns guests to the public market', async (
   ).toBeVisible();
   await page.getByRole('link', {name: '取消并返回首页'}).click();
   await expect(page).toHaveURL('/');
-  await expect(page.locator('.plugin-card').first()).toBeVisible();
+  await expect(page.getByRole('heading', {name: /让好用的插件/})).toBeVisible();
 });
 
 test('Enter sends and Ctrl+Enter inserts a newline without submitting', async ({

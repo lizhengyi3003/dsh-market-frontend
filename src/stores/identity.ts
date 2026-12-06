@@ -1,6 +1,7 @@
 import {defineStore} from 'pinia';
 import {ref} from 'vue';
 import {api} from '../api/client';
+import {clearPrivateQueries} from '../api/query-client';
 export interface UserIdentity {
   id: string;
   email: string;
@@ -21,6 +22,7 @@ export const useIdentity = defineStore('identity', () => {
     }
   }
   async function login(email: string, password: string) {
+    await clearPrivateQueries('account');
     user.value = (
       await api<{user: UserIdentity}>('/identity/login', {
         method: 'POST',
@@ -31,6 +33,7 @@ export const useIdentity = defineStore('identity', () => {
   async function logout() {
     await api('/identity/logout', {method: 'POST'});
     user.value = null;
+    await clearPrivateQueries('account');
   }
   return {user, ready, check, login, logout};
 });

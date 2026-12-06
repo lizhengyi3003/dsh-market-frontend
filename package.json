@@ -14,10 +14,12 @@
     "preview": "vite preview --host 127.0.0.1 --port 4300",
     "typecheck": "vue-tsc --noEmit",
     "lint": "eslint src tests",
+    "check:architecture": "node scripts/check-architecture.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:isolated": "playwright test account.spec.ts admin-overview.spec.ts assistant.spec.ts navigation.spec.ts",
     "api:generate": "openapi-typescript ../backend/docs/openapi.json -o src/api/schema.d.ts"
   },
   "dependencies": {

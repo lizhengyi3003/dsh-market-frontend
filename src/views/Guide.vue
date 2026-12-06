@@ -1,18 +1,11 @@
 <script setup lang="ts">
-import {ref} from 'vue';
+import {useClipboard} from '../composables/useClipboard';
 import {Check, Copy, ExternalLink, PlugZap} from '@lucide/vue';
 const indexUrl = `${window.location.origin}/marketplace.json`;
-const copied = ref(false),
-  error = ref('');
-async function copy() {
-  try {
-    await navigator.clipboard.writeText(indexUrl);
-    copied.value = true;
-    setTimeout(() => (copied.value = false), 2000);
-  } catch {
-    error.value = '请手动选择并复制索引地址。';
-  }
-}
+const {copied, error, copy} = useClipboard(
+  () => indexUrl,
+  '请手动选择并复制索引地址。',
+);
 </script>
 <template>
   <div class="page-heading">

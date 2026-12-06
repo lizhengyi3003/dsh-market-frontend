@@ -305,7 +305,7 @@ textarea {
     transform: rotate(360deg);
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .sidebar {
     transition: transform var(--motion-normal) var(--motion-ease);
   }

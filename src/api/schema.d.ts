@@ -78,23 +78,7 @@ export interface paths {
     };
     get: operations['CatalogController_sources'];
     put?: never;
-    post: operations['AdminController_source[0]'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/sources': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['CatalogController_adminSources'];
-    put?: never;
-    post: operations['AdminController_source[1]'];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -111,6 +95,22 @@ export interface paths {
     get: operations['CatalogController_stats'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/sources': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminController_sources'];
+    put?: never;
+    post: operations['AdminController_source'];
     delete?: never;
     options?: never;
     head?: never;
@@ -182,22 +182,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/sync': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['AdminController_trigger[0]'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/admin/sync': {
     parameters: {
       query?: never;
@@ -207,23 +191,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations['AdminController_trigger[1]'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/sync/status': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['AdminController_status[0]'];
-    put?: never;
-    post?: never;
+    post: operations['AdminController_trigger'];
     delete?: never;
     options?: never;
     head?: never;
@@ -237,25 +205,9 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get: operations['AdminController_status[1]'];
+    get: operations['AdminController_status'];
     put?: never;
     post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/sync/{id}/resume': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['AdminController_resume[0]'];
     delete?: never;
     options?: never;
     head?: never;
@@ -271,23 +223,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations['AdminController_resume[1]'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/cache': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['AdminController_listCache[0]'];
-    put?: never;
-    post?: never;
+    post: operations['AdminController_resume'];
     delete?: never;
     options?: never;
     head?: never;
@@ -301,7 +237,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get: operations['AdminController_listCache[1]'];
+    get: operations['AdminController_listCache'];
     put?: never;
     post?: never;
     delete?: never;
@@ -326,22 +262,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/cache/jobs': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['AdminController_cacheJob[0]'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/admin/cache/jobs': {
     parameters: {
       query?: never;
@@ -351,24 +271,8 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations['AdminController_cacheJob[1]'];
+    post: operations['AdminController_cacheJob'];
     delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/cache/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete: operations['AdminController_removeCache[0]'];
     options?: never;
     head?: never;
     patch?: never;
@@ -384,7 +288,7 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    delete: operations['AdminController_removeCache[1]'];
+    delete: operations['AdminController_removeCache'];
     options?: never;
     head?: never;
     patch?: never;
@@ -400,6 +304,38 @@ export interface paths {
     get: operations['AdminController_audit'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminController_users'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{id}/role': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminController_role'];
     delete?: never;
     options?: never;
     head?: never;
@@ -698,38 +634,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/admin/users': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['IdentityController_users'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/users/{id}/role': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['IdentityController_role'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -836,57 +740,6 @@ export interface operations {
       };
     };
   };
-  'AdminController_source[0]': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  CatalogController_adminSources: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  'AdminController_source[1]': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
   CatalogController_stats: {
     parameters: {
       query?: never;
@@ -897,6 +750,40 @@ export interface operations {
     requestBody?: never;
     responses: {
       200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminController_sources: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminController_source: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
         headers: {
           [name: string]: unknown;
         };
@@ -984,7 +871,7 @@ export interface operations {
       };
     };
   };
-  'AdminController_trigger[0]': {
+  AdminController_trigger: {
     parameters: {
       query?: never;
       header?: never;
@@ -1010,33 +897,7 @@ export interface operations {
       };
     };
   };
-  'AdminController_trigger[1]': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          /** Format: uuid */
-          source_id: string;
-          /** @enum {string} */
-          mode?: 'full' | 'incremental';
-        };
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  'AdminController_status[0]': {
+  AdminController_status: {
     parameters: {
       query?: {
         task_id?: unknown;
@@ -1056,27 +917,7 @@ export interface operations {
       };
     };
   };
-  'AdminController_status[1]': {
-    parameters: {
-      query?: {
-        task_id?: unknown;
-        source_id?: unknown;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  'AdminController_resume[0]': {
+  AdminController_resume: {
     parameters: {
       query?: never;
       header?: never;
@@ -1093,41 +934,7 @@ export interface operations {
       };
     };
   };
-  'AdminController_resume[1]': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  'AdminController_listCache[0]': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  'AdminController_listCache[1]': {
+  AdminController_listCache: {
     parameters: {
       query?: never;
       header?: never;
@@ -1163,7 +970,7 @@ export interface operations {
       };
     };
   };
-  'AdminController_cacheJob[0]': {
+  AdminController_cacheJob: {
     parameters: {
       query?: never;
       header?: never;
@@ -1187,48 +994,7 @@ export interface operations {
       };
     };
   };
-  'AdminController_cacheJob[1]': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          /** Format: uuid */
-          version_id: string;
-        };
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  'AdminController_removeCache[0]': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  'AdminController_removeCache[1]': {
+  AdminController_removeCache: {
     parameters: {
       query?: never;
       header?: never;
@@ -1257,6 +1023,52 @@ export interface operations {
     requestBody?: never;
     responses: {
       200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminController_users: {
+    parameters: {
+      query?: {
+        email?: unknown;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminController_role: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: unknown;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          role: 'user' | 'operator' | 'auditor' | 'admin';
+        };
+      };
+    };
+    responses: {
+      201: {
         headers: {
           [name: string]: unknown;
         };
@@ -1623,52 +1435,6 @@ export interface operations {
     requestBody?: never;
     responses: {
       200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  IdentityController_users: {
-    parameters: {
-      query?: {
-        email?: unknown;
-        page?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  IdentityController_role: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: unknown;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          /** @enum {string} */
-          role: 'user' | 'operator' | 'auditor' | 'admin';
-        };
-      };
-    };
-    responses: {
-      201: {
         headers: {
           [name: string]: unknown;
         };

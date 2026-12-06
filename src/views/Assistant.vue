@@ -34,14 +34,14 @@ function openLoginDialog() {
 }
 onMounted(openLoginDialog);
 onUpdated(openLoginDialog);
-const prompt = ref(''),
-  submittedPrompt = ref(''),
-  runId = ref(''),
-  busy = ref(false),
-  error = ref('');
-const webSearch = ref(false),
-  fast = ref(false),
-  reasoningEffort = ref('low');
+const prompt = ref('');
+const submittedPrompt = ref('');
+const runId = ref('');
+const busy = ref(false);
+const error = ref('');
+const webSearch = ref(false);
+const fast = ref(false);
+const reasoningEffort = ref('low');
 const reasoningLevels = [
   {value: 'low', label: '轻度', description: '更快回应，适合日常问答'},
   {value: 'medium', label: '标准', description: '兼顾速度与思考的充分程度'},
@@ -54,9 +54,15 @@ const suggestions = [
   '查找浏览器相关插件，说明兼容性限制',
 ];
 const run = useQuery({
-  queryKey: computed(() => ['agent', runId.value]),
-  queryFn: () => api<AgentRun>(`/agent/runs/${runId.value}`),
-  enabled: computed(() => Boolean(runId.value)),
+  queryKey: computed(() => [
+    'account',
+    identity.user?.id,
+    'agent',
+    runId.value,
+  ]),
+  meta: {privateArea: 'account'},
+  queryFn: ({signal}) => api<AgentRun>(`/agent/runs/${runId.value}`, {signal}),
+  enabled: computed(() => Boolean(runId.value && identity.user)),
   refetchInterval: query =>
     ['queued', 'running'].includes(query.state.data?.status || '')
       ? 1500

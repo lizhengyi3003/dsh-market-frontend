@@ -236,13 +236,11 @@ const hasFilters = computed(() =>
       empty
       :title="hasFilters ? '没有找到匹配的插件' : '目录正在等待第一次同步'"
       :detail="
-        hasFilters
-          ? undefined
-          : '管理员可前往同步中心，从真实公开来源建立目录。'
+        hasFilters ? undefined : '目录暂未就绪，请稍后重试或查看公开目录状态。'
       "
     >
-      <RouterLink v-if="!hasFilters" to="/sync" class="button secondary"
-        >前往同步中心</RouterLink
+      <RouterLink v-if="!hasFilters" to="/status" class="button secondary"
+        >查看目录状态</RouterLink
       >
     </StatusPanel>
     <TransitionGroup

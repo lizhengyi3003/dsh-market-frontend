@@ -1,6 +1,7 @@
 import {defineStore} from 'pinia';
 import {ref} from 'vue';
 import {api} from '../api/client';
+import {clearPrivateQueries} from '../api/query-client';
 
 export const useSession = defineStore('session', () => {
   const authenticated = ref(false);
@@ -13,7 +14,10 @@ export const useSession = defineStore('session', () => {
         user: {id: string; email: string} | null;
         permissions: string[];
       }>('/auth/session');
-      authenticated.value = true;
+      authenticated.value =
+        session.authenticated &&
+        Boolean(session.user) &&
+        session.permissions.length > 0;
       user.value = session.user;
       permissions.value = session.permissions;
     } catch {
@@ -27,6 +31,7 @@ export const useSession = defineStore('session', () => {
     password: string,
     verification?: {email: string; challengeId: string; code: string},
   ) {
+    await clearPrivateQueries('admin');
     await api('/auth/login', {
       method: 'POST',
       body: JSON.stringify({email, password, ...verification}),
@@ -38,6 +43,7 @@ export const useSession = defineStore('session', () => {
     authenticated.value = false;
     user.value = null;
     permissions.value = [];
+    await clearPrivateQueries('admin');
   }
   return {authenticated, user, permissions, check, login, logout};
 });
