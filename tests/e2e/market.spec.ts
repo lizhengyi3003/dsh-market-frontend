@@ -104,8 +104,22 @@ test('administrator login has no public bootstrap or role-promotion path', async
     }),
   );
   await page.goto('/admin/login');
-  await expect(page.getByLabel('管理员账号密码')).toBeVisible();
-  await expect(page.getByLabel('邮箱地址')).toBeVisible();
+  const email = page.getByLabel('邮箱地址');
+  const password = page.getByLabel('管理员账号密码');
+  await expect(email).toBeVisible();
+  await expect(password).toBeVisible();
+  expect((await email.boundingBox())!.y).toBeLessThan(
+    (await password.boundingBox())!.y,
+  );
+  await page.getByRole('button', {name: '显示密码'}).click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await page.getByRole('button', {name: '隐藏密码'}).click();
+  await expect(password).toHaveAttribute('type', 'password');
+  const captchaButton = page.getByRole('button', {name: '开始安全验证'});
+  await expect(captchaButton).toBeDisabled();
+  await email.fill('admin@example.test');
+  await password.fill('temporary-browser-test-password');
+  await expect(captchaButton).toBeEnabled();
   await expect(page.getByText(/首次设置|引导密码|提升为管理员/)).toHaveCount(0);
   await expect(
     page.getByRole('button', {name: '验证并进入管理后台'}),

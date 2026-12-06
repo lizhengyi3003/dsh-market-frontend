@@ -9,6 +9,7 @@ import {useIdentity} from '../stores/identity';
 import {api, errorMessage} from '../api/client';
 import SelectMenu from '../components/SelectMenu.vue';
 import EmailCodeForm from '../components/EmailCodeForm.vue';
+import PasswordInput from '../components/PasswordInput.vue';
 const session = useSession(),
   client = useQueryClient(),
   identity = useIdentity();
@@ -162,22 +163,6 @@ function roleLabel(role: string) {
     <p class="muted">
       使用已由服务器端创建的管理员账号、密码和邮箱验证码登录。
     </p>
-    <div class="stack-form">
-      <label>
-        管理员账号密码
-        <input
-          v-model="password"
-          type="password"
-          autocomplete="current-password"
-          required
-          maxlength="300"
-          placeholder="输入管理员密码"
-        />
-      </label>
-      <p v-if="error" class="error-message" role="alert">
-        {{ error }}
-      </p>
-    </div>
     <fieldset class="identity-fields" :disabled="busy">
       <EmailCodeForm
         admin
@@ -185,7 +170,20 @@ function roleLabel(role: string) {
         :available="options.data.value?.emailAvailable ?? false"
         :captcha-available="options.data.value?.captchaAvailable ?? false"
         @verified="login"
-      />
+        ><template #after-email>
+          <PasswordInput
+            v-model="password"
+            label="管理员账号密码"
+            autocomplete="current-password"
+            :maxlength="300"
+            placeholder="输入管理员密码"
+            required
+          />
+          <p v-if="error" class="error-message" role="alert">
+            {{ error }}
+          </p>
+        </template></EmailCodeForm
+      >
     </fieldset>
     <p v-if="success" class="success-message" role="status">{{ success }}</p>
     <p class="form-note">使用 HttpOnly 会话 Cookie · 管理权限有效期 8 小时</p>

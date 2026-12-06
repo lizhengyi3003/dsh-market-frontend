@@ -113,6 +113,7 @@ onBeforeUnmount(() => clearInterval(timer));
         required
       />
     </label>
+    <slot name="after-email" />
     <template v-if="!challengeId">
       <BehaviorCaptcha
         v-model="captchaKey"
@@ -121,7 +122,8 @@ onBeforeUnmount(() => clearInterval(timer));
           remaining > 0 ||
           !emailValid ||
           !available ||
-          !captchaAvailable
+          !captchaAvailable ||
+          (admin && !password)
         "
       />
       <p v-if="error" class="error-message" role="alert">{{ error }}</p>
@@ -129,9 +131,11 @@ onBeforeUnmount(() => clearInterval(timer));
         通用安全验证暂不可用，请稍后再试。
       </p>
       <small class="muted">
-        验证通过后会发送{{
-          admin ? '管理员登录' : purpose === 'reset' ? '密码重置' : '注册'
-        }}验证码，十分钟内有效。
+        {{
+          admin && !password
+            ? '先填写邮箱地址和密码，再完成安全验证。'
+            : `验证通过后会发送${admin ? '管理员登录' : purpose === 'reset' ? '密码重置' : '注册'}验证码，十分钟内有效。`
+        }}
       </small>
     </template>
     <template v-else>
