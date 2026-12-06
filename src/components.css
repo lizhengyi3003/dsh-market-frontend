@@ -1,4 +1,198 @@
-/* Shared identity, select-menu and disclosure appearance. */
+/* Shared identity, overview, select-menu and disclosure appearance. */
+.panel.overview-metric {
+  min-width: 0;
+  margin-bottom: 0;
+  padding: 19px;
+}
+.overview-metric-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.overview-metric-heading svg {
+  color: var(--accent);
+}
+.overview-metric > strong {
+  display: block;
+  margin: 12px 0 6px;
+  color: var(--text-primary);
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.overview-metric > p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+.overview-metric > .text-link {
+  font-size: 0.75rem;
+}
+.overview-count {
+  padding: 3px 9px;
+  border-radius: 20px;
+  color: var(--accent-dark);
+  background: var(--surface-soft);
+  font-size: 0.75rem;
+}
+.overview-count.warning {
+  background: #fbf0df;
+  color: #8d632b;
+}
+.overview-list {
+  display: grid;
+  gap: 16px;
+}
+.overview-notice {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #eee6d6;
+  border-radius: var(--radius-control);
+  background: #fcfaf5;
+}
+.overview-notice > div {
+  min-width: 0;
+}
+.overview-notice h3,
+.overview-source h3 {
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.overview-notice p,
+.overview-source p {
+  color: var(--muted);
+  margin: 5px 0;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.overview-indicator {
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: #b68b49;
+}
+.overview-facts {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+}
+.overview-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font-size: 0.75rem;
+}
+.overview-facts span {
+  color: var(--muted);
+}
+.overview-facts strong {
+  font-weight: 500;
+}
+.overview-shortcuts {
+  display: grid;
+  gap: 6px;
+}
+.overview-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: var(--radius-control);
+  color: var(--accent-dark);
+}
+.overview-shortcut:hover {
+  background: var(--surface-soft);
+}
+.overview-shortcut > span {
+  flex: 1;
+  min-width: 0;
+}
+.overview-shortcut strong,
+.overview-shortcut small {
+  display: block;
+}
+.overview-shortcut strong {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.overview-shortcut small,
+.overview-source small {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.overview-source + .overview-source {
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+.overview-row-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+.overview-capacity strong {
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+.overview-capacity span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.overview-progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 16px 0;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--line-soft);
+  accent-color: var(--accent);
+}
+.overview-progress::-webkit-progress-bar {
+  background: var(--line-soft);
+}
+.overview-progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 8px;
+}
+.overview-progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.overview-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 26px 8px;
+  text-align: center;
+  color: var(--muted);
+}
+.overview-empty svg {
+  color: var(--accent);
+}
+.overview-empty h3 {
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+.overview-empty p,
+.panel > .overview-footnote,
+.overview-footnote {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.8;
+}
 .identity-fields {
   border: 0;
   padding: 0;

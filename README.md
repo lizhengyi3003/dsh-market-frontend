@@ -30,7 +30,7 @@ pnpm dev
 | `/assistant`     | 登录后使用自然语言推荐与真实本地工具参数/结果  |
 | `/guide`         | DSH 0.2.2-rc.5 接入步骤与 format 1 索引        |
 | `/admin/login`   | 管理员账号登录                                 |
-| `/admin`         | 独立管理布局与权限导航                         |
+| `/admin`         | 全量统计、待处理提示、来源/同步/缓存及近期操作 |
 | `/admin/users`   | 账号角色与权限集合                             |
 | `/admin/sources` | 来源配置                                       |
 | `/admin/sync`    | 同步任务、诊断与恢复                           |

@@ -3,7 +3,7 @@ import {onMounted, ref} from 'vue';
 import {computed} from 'vue';
 import {useRoute, useRouter} from 'vue-router';
 import {useQuery, useQueryClient} from '@tanstack/vue-query';
-import {LockKeyhole, LogOut, Plus, ShieldCheck} from '@lucide/vue';
+import {LockKeyhole, Plus, ShieldCheck} from '@lucide/vue';
 import {useSession} from '../stores/session';
 import {useIdentity} from '../stores/identity';
 import {api, errorMessage} from '../api/client';
@@ -61,7 +61,9 @@ const users = useQuery({
       `/admin/users?page=${userPage.value}&email=${encodeURIComponent(appliedUserSearch.value)}`,
     ),
   enabled: () =>
-    session.authenticated && session.permissions.includes('users.manage'),
+    isUsersPage.value &&
+    session.authenticated &&
+    session.permissions.includes('users.manage'),
 });
 async function login(verification?: {
   email: string;
@@ -124,14 +126,6 @@ async function add() {
     busy.value = false;
   }
 }
-async function logout() {
-  error.value = '';
-  try {
-    await session.logout();
-  } catch (e) {
-    error.value = errorMessage(e);
-  }
-}
 function roleLabel(role: string) {
   return (
     {
@@ -148,21 +142,15 @@ function roleLabel(role: string) {
     <div>
       <div class="eyebrow small">ADMINISTRATION</div>
       <h1>
-        {{
-          isLogin
-            ? '进入管理后台'
-            : isUsersPage
-              ? '用户与权限'
-              : isSourcesPage
-                ? '来源配置'
-                : '管理概览'
-        }}
+        {{ isLogin ? '进入管理后台' : isUsersPage ? '用户与权限' : '来源配置' }}
       </h1>
       <p>
         {{
           isLogin
             ? '管理员身份与市场账号绑定，登录后按权限访问管理工具。'
-            : '管理操作仅在此工作区显示，并由服务端逐项授权。'
+            : isUsersPage
+              ? '管理账号角色与访问权限。'
+              : '维护可信的插件目录来源。'
         }}
       </p>
     </div>
@@ -206,45 +194,6 @@ function roleLabel(role: string) {
     正在确认管理会话…
   </section>
   <template v-else-if="session.authenticated">
-    <div class="info-banner">
-      <ShieldCheck :size="20" /><span
-        >已通过 {{ session.user?.email || '管理账户' }} 登录。</span
-      ><button class="text-button" @click="logout">
-        <LogOut :size="15" />退出登录
-      </button>
-    </div>
-    <div v-if="route.path === '/admin'" class="row-actions">
-      <RouterLink
-        v-if="session.permissions.includes('users.manage')"
-        to="/admin/users"
-        class="button primary"
-        >用户与权限</RouterLink
-      >
-      <RouterLink
-        v-if="session.permissions.includes('sources.manage')"
-        to="/admin/sources"
-        class="button secondary"
-        >来源配置</RouterLink
-      >
-      <RouterLink
-        v-if="session.permissions.includes('sync.read')"
-        to="/admin/sync"
-        class="button secondary"
-        >同步任务</RouterLink
-      >
-      <RouterLink
-        v-if="session.permissions.includes('cache.read')"
-        to="/admin/cache"
-        class="button secondary"
-        >文件缓存</RouterLink
-      >
-      <RouterLink
-        v-if="session.permissions.includes('audit.read')"
-        to="/admin/audit"
-        class="button secondary"
-        >审计日志</RouterLink
-      >
-    </div>
     <section
       v-if="isUsersPage && session.permissions.includes('users.manage')"
       class="panel"

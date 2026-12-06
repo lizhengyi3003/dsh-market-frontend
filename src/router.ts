@@ -54,7 +54,7 @@ export const router = createRouter({
     },
     {
       path: '/admin',
-      component: () => import('./views/Admin.vue'),
+      component: () => import('./views/AdminOverview.vue'),
       meta: {title: '管理概览', requiresAdmin: true},
     },
     {
