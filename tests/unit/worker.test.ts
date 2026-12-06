@@ -3,7 +3,9 @@ import worker from '../../src/worker';
 
 const backendOrigin = 'https://dsh-market-origin.feichuan.ltd';
 const assets = {
-  fetch: vi.fn(async () => new Response('static app')),
+  fetch: vi.fn<(request: Request) => Promise<Response>>(
+    async () => new Response('static app'),
+  ),
 };
 const environment = {ASSETS: assets, BACKEND_ORIGIN: backendOrigin};
 const originalFetch = globalThis.fetch;
@@ -15,18 +17,37 @@ afterEach(() => {
 });
 
 describe('static asset Worker', () => {
-  it('serves unmatched application paths through SPA assets without an origin request', async () => {
+  it('serves SPA navigation requests from the index after an asset miss', async () => {
+    assets.fetch
+      .mockResolvedValueOnce(new Response(null, {status: 404}))
+      .mockResolvedValueOnce(
+        new Response('static app', {
+          headers: {'Content-Type': 'text/html; charset=utf-8'},
+        }),
+      );
     const upstream = vi.fn();
     globalThis.fetch = upstream as typeof fetch;
 
     const response = await worker.fetch(
-      new Request('https://dsh-market.feichuan.ltd/account'),
+      new Request('https://dsh-market.feichuan.ltd/account', {
+        headers: {
+          Accept: 'text/html,application/xhtml+xml',
+          'Sec-Fetch-Mode': 'navigate',
+        },
+      }),
       environment,
     );
 
     expect(response.status).toBe(200);
     expect(await response.text()).toBe('static app');
-    expect(assets.fetch).toHaveBeenCalledOnce();
+    expect(assets.fetch).toHaveBeenCalledTimes(2);
+    expect(assets.fetch.mock.calls[1]?.[0].url).toBe(
+      'https://dsh-market.feichuan.ltd/',
+    );
+    expect(response.headers.get('Cache-Control')).toBe('no-cache');
+    expect(response.headers.get('Content-Security-Policy')).toContain(
+      "default-src 'self'",
+    );
     expect(upstream).not.toHaveBeenCalled();
   });
 
@@ -39,6 +60,24 @@ describe('static asset Worker', () => {
     expect(response.status).toBe(404);
     expect(await response.text()).toBe('');
     expect(assets.fetch).not.toHaveBeenCalled();
+  });
+
+  it('keeps non-navigation asset misses as 404 responses', async () => {
+    assets.fetch.mockResolvedValueOnce(new Response(null, {status: 404}));
+
+    const response = await worker.fetch(
+      new Request('https://dsh-market.feichuan.ltd/favicon-missing.ico', {
+        headers: {Accept: 'image/avif,image/webp,image/*'},
+      }),
+      environment,
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(response.headers.get('Content-Security-Policy')).toContain(
+      "default-src 'self'",
+    );
+    expect(assets.fetch).toHaveBeenCalledOnce();
   });
 
   it.each(['/../.env', '/%2eenv', '/.git/config', '/api/.private'])(

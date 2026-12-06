@@ -86,6 +86,8 @@ async function proxyToBackend(
   const upstreamRequest = new Request(backendUrl, request);
   upstreamRequest.headers.delete('host');
   upstreamRequest.headers.delete('x-forwarded-for');
+  upstreamRequest.headers.delete('cf-access-client-id');
+  upstreamRequest.headers.delete('cf-access-client-secret');
   upstreamRequest.headers.set('X-Forwarded-Proto', 'https');
   if (environment.CF_ACCESS_CLIENT_ID && environment.CF_ACCESS_CLIENT_SECRET) {
     upstreamRequest.headers.set(
@@ -118,7 +120,37 @@ export default {
       });
 
     if (!shouldProxy(requestUrl.pathname)) {
-      return env.ASSETS.fetch(request);
+      const assetResponse = await env.ASSETS.fetch(request);
+      const isNavigation =
+        (request.method === 'GET' || request.method === 'HEAD') &&
+        (request.headers.get('Sec-Fetch-Mode') === 'navigate' ||
+          request.headers.get('Accept')?.includes('text/html'));
+
+      if (assetResponse.status !== 404) return assetResponse;
+      if (!isNavigation) {
+        const headers = new Headers(assetResponse.headers);
+        for (const [name, value] of Object.entries(securityHeaders))
+          headers.set(name, value);
+        headers.set('Cache-Control', 'no-store');
+        return new Response(assetResponse.body, {status: 404, headers});
+      }
+
+      const indexUrl = new URL('/', request.url);
+      const indexResponse = await env.ASSETS.fetch(
+        new Request(indexUrl, request),
+      );
+      if (!indexResponse.ok && indexResponse.status !== 304)
+        return indexResponse;
+
+      const headers = new Headers(indexResponse.headers);
+      for (const [name, value] of Object.entries(securityHeaders))
+        headers.set(name, value);
+      headers.set('Cache-Control', 'no-cache');
+
+      return new Response(indexResponse.body, {
+        status: indexResponse.status,
+        headers,
+      });
     }
 
     try {

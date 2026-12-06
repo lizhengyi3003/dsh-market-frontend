@@ -14,8 +14,8 @@ const proxy: ProxyOptions = {
   },
 };
 
-export default defineConfig({
-  plugins: [vue(), cloudflare()],
+export default defineConfig(({mode}) => ({
+  plugins: mode === 'container' ? [vue()] : [vue(), cloudflare()],
   server: {
     proxy: {
       '/api': proxy,
@@ -24,4 +24,4 @@ export default defineConfig({
     },
   },
   build: {sourcemap: false},
-});
+}));

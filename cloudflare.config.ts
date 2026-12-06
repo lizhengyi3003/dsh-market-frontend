@@ -18,6 +18,7 @@ export default ({mode}: ConfigContext) => {
       compatibilityDate: '2026-12-06',
       entrypoint: './src/worker.ts',
       env: {
+        ASSETS: bindings.assets(),
         BACKEND_ORIGIN: bindings.text(backendOrigin),
         ...(mode === 'development'
           ? {}
@@ -27,7 +28,7 @@ export default ({mode}: ConfigContext) => {
             }),
       },
       assets: {
-        notFoundHandling: 'single-page-application',
+        notFoundHandling: 'none',
         runWorkerFirst: [
           '/api/*',
           '/npm/*',
