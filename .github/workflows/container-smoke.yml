@@ -33,17 +33,46 @@ jobs:
           push: false
           tags: ${{ steps.metadata.outputs.tags }}
           labels: ${{ steps.metadata.outputs.labels }}
-      - name: Check the local frontend container
+      - name: Check unprivileged startup, SPA routes and proxy headers
         run: |
           set -euo pipefail
-          # Supply the upstream hostname nginx resolves on startup. This
-          # smoke checks static frontend routes, not the backend proxy.
-          cid="$(docker run --detach --add-host api:127.0.0.1 --publish 127.0.0.1::8080 dsh-market-frontend-smoke:pr)"
-          trap 'docker rm --force "$cid" >/dev/null 2>&1 || true' EXIT
-          address="$(docker port "$cid" 8080/tcp)"
-          for path in / /account /status; do
-            if ! curl --fail --silent --show-error --retry 5 --retry-connrefused --max-time 5 "http://$address$path" -o /dev/null; then
-              docker logs "$cid"
+          network=frontend-smoke
+          api=frontend-smoke-api
+          web=frontend-smoke-web
+          tmp="$(mktemp -d)"
+          cleanup() {
+            docker rm -f "$web" "$api" >/dev/null 2>&1 || true
+            docker network rm "$network" >/dev/null 2>&1 || true
+            rm -rf "$tmp"
+          }
+          trap cleanup EXIT
+          docker network create "$network"
+          docker run -d --name "$api" --network "$network" --network-alias api \
+            node:24.19.0-bookworm-slim node -e '
+              require("node:http").createServer((req, res) => {
+                res.setHeader("Content-Type", "application/json");
+                res.end(JSON.stringify({path: req.url, proto: req.headers["x-forwarded-proto"] ?? null}));
+              }).listen(4311, "0.0.0.0");
+            '
+          docker run -d --name "$web" --network "$network" -p 127.0.0.1::8080 dsh-market-frontend-smoke:pr
+          address="$(docker port "$web" 8080/tcp)"
+          for attempt in {1..20}; do
+            if curl -fsS --max-time 3 "http://$address/" -o "$tmp/index"; then break; fi
+            if [[ "$attempt" == 20 ]] || [[ "$(docker inspect -f '{{.State.Running}}' "$web")" != true ]]; then
+              docker logs --tail 40 "$web"
               exit 1
             fi
+            sleep 1
           done
+          [[ "$(docker exec "$web" id -u)" != 0 ]]
+          for path in /account /status; do
+            curl -fsS --max-time 5 "http://$address$path" -o "$tmp/route"
+            cmp "$tmp/index" "$tmp/route"
+          done
+          curl -fsS --max-time 5 -D "$tmp/headers" "http://$address/" -o /dev/null
+          tr -d '\r' < "$tmp/headers" | grep -Eiq '^strict-transport-security: max-age=31536000$'
+          for path in /healthz /readyz /marketplace.json /npm/smoke /api/smoke; do
+            payload="$(curl -fsS --max-time 5 "http://$address$path")"
+            jq -e --arg path "$path" '.path == $path and (if $path == "/api/smoke" then .proto == "https" else true end)' <<< "$payload"
+          done
+          echo 'Verified unprivileged startup, SPA routes, HSTS and API proxy against a disposable upstream.'
