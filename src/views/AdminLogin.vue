@@ -2,7 +2,7 @@
 import {onMounted, ref} from 'vue';
 import {useRoute, useRouter} from 'vue-router';
 import {useQuery} from '@tanstack/vue-query';
-import {LockKeyhole, ShieldCheck} from '@lucide/vue';
+import {ArrowLeft, LockKeyhole, ShieldCheck} from '@lucide/vue';
 import {api, errorMessage} from '../api/client';
 import {useSession} from '../stores/session';
 import EmailCodeForm from '../components/EmailCodeForm.vue';
@@ -49,6 +49,9 @@ async function login(verification?: {
       <div class="eyebrow small">ADMINISTRATION</div>
       <h1>进入管理后台</h1>
       <p>管理员身份与市场账号绑定，登录后按权限访问管理工具。</p>
+      <RouterLink class="button secondary" to="/">
+        <ArrowLeft :size="16" />返回首页
+      </RouterLink>
     </div>
     <ShieldCheck :size="34" class="accent-icon" />
   </div>
