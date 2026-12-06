@@ -6,6 +6,7 @@ import {useRoute, useRouter} from 'vue-router';
 import {api, errorMessage} from '../api/client';
 import {useIdentity} from '../stores/identity';
 import EmailCodeForm from '../components/EmailCodeForm.vue';
+import PasswordInput from '../components/PasswordInput.vue';
 
 type AccountMode = 'login' | 'register' | 'reset';
 const identity = useIdentity();
@@ -187,18 +188,15 @@ async function logout() {
               :disabled="busy"
             />
           </label>
-          <label class="form-field">
-            密码
-            <input
-              v-model="password"
-              type="password"
-              autocomplete="current-password"
-              minlength="1"
-              maxlength="128"
-              required
-              :disabled="busy"
-            />
-          </label>
+          <PasswordInput
+            v-model="password"
+            label="密码"
+            autocomplete="current-password"
+            :minlength="1"
+            :maxlength="128"
+            required
+            :disabled="busy"
+          />
           <p v-if="error" class="error-message" role="alert">{{ error }}</p>
           <button class="button primary full-width" :disabled="busy">
             {{ busy ? '正在登录…' : '登录' }}
@@ -215,37 +213,30 @@ async function logout() {
       </template>
       <template v-else>
         <fieldset class="identity-fields" :disabled="busy">
-          <div class="stack-form account-password-fields">
-            <label class="form-field">
-              {{ mode === 'register' ? '设置密码' : '新密码' }}
-              <input
+          <EmailCodeForm
+            :key="mode"
+            :purpose="mode === 'register' ? 'register' : 'reset'"
+            :available="options.data.value?.emailAvailable"
+            :captcha-available="options.data.value?.captchaAvailable"
+            @verified="verifyCode"
+            ><template #after-email>
+              <PasswordInput
                 v-model="password"
-                type="password"
+                :label="mode === 'register' ? '设置密码' : '新密码'"
                 autocomplete="new-password"
-                minlength="12"
-                maxlength="128"
+                :minlength="12"
+                :maxlength="128"
                 required
               />
-            </label>
-            <label class="form-field">
-              {{ mode === 'register' ? '确认密码' : '确认新密码' }}
-              <input
+              <PasswordInput
                 v-model="passwordConfirmation"
-                type="password"
+                :label="mode === 'register' ? '确认密码' : '确认新密码'"
                 autocomplete="new-password"
-                minlength="12"
-                maxlength="128"
+                :minlength="12"
+                :maxlength="128"
                 required
-              />
-            </label>
-            <EmailCodeForm
-              :key="mode"
-              :purpose="mode === 'register' ? 'register' : 'reset'"
-              :available="options.data.value?.emailAvailable"
-              :captcha-available="options.data.value?.captchaAvailable"
-              @verified="verifyCode"
-            />
-          </div>
+              /> </template
+          ></EmailCodeForm>
         </fieldset>
         <p v-if="error" class="error-message" role="alert">{{ error }}</p>
         <button class="text-button account-back" @click="mode = 'login'">

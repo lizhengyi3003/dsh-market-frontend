@@ -395,6 +395,32 @@
 .form-field .select-menu {
   width: 100%;
 }
+.password-input-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.password-input-control input {
+  width: 100%;
+  padding-right: 48px;
+}
+.password-visibility {
+  position: absolute;
+  right: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  background: transparent;
+}
+.password-visibility:hover:not(:disabled) {
+  color: var(--accent-dark);
+  background: var(--surface-soft);
+}
 .inline-form .form-field {
   flex: 1;
 }

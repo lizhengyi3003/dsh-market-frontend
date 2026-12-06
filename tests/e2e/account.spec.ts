@@ -58,6 +58,15 @@ test('registers with a password after the Go slider and one-time email code', as
 
   await page.goto('/account');
   await page.getByRole('button', {name: '创建账户', exact: true}).click();
+  const email = page.getByLabel('邮箱地址');
+  const registrationPassword = page.getByLabel('设置密码');
+  expect((await email.boundingBox())!.y).toBeLessThan(
+    (await registrationPassword.boundingBox())!.y,
+  );
+  await page.getByRole('button', {name: '显示密码'}).first().click();
+  await expect(registrationPassword).toHaveAttribute('type', 'text');
+  await page.getByRole('button', {name: '隐藏密码'}).first().click();
+  await expect(registrationPassword).toHaveAttribute('type', 'password');
   await page.getByLabel('设置密码').fill('correct-horse-battery-staple');
   await page.getByLabel('确认密码').fill('correct-horse-battery-staple');
   await page.getByLabel('邮箱地址').fill('new@example.com');
@@ -124,11 +133,19 @@ test('logs in with the existing email-password session contract', async ({
 
   await page.goto('/account');
   await page.getByLabel('邮箱地址').fill('Verified@example.com');
-  await page.getByLabel('密码').fill('existing-account-password');
+  const loginPassword = page.getByLabel('密码', {exact: true});
+  await loginPassword.fill('existing-account-password');
+  const emailPosition = (await page.getByLabel('邮箱地址').boundingBox())!.y;
+  const passwordPosition = (await loginPassword.boundingBox())!.y;
+  await page.getByRole('button', {name: '显示密码'}).click();
+  await expect(loginPassword).toHaveAttribute('type', 'text');
+  await page.getByRole('button', {name: '隐藏密码'}).click();
+  await expect(loginPassword).toHaveAttribute('type', 'password');
   await page.getByRole('button', {name: '登录', exact: true}).click();
   await expect(
     page.getByRole('heading', {name: 'verified@example.com'}),
   ).toBeVisible();
+  expect(emailPosition).toBeLessThan(passwordPosition);
   expect(body).toEqual({
     email: 'verified@example.com',
     password: 'existing-account-password',
