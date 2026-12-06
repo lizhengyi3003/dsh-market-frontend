@@ -14,7 +14,7 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: 'pnpm dev',
+        command: 'pnpm dev --mode container',
         url: 'http://127.0.0.1:4300',
         reuseExistingServer: !process.env.CI,
       },
