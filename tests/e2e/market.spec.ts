@@ -42,6 +42,62 @@ test('tag and source filters persist in the URL and comparison shows real source
   await expect(page.getByText('当前筛选')).toBeVisible();
 });
 
+test('changing a catalog filter keeps the current scroll position', async ({
+  page,
+}) => {
+  await page.route('**/api/v1/plugins*', route =>
+    route.fulfill({
+      json: {
+        items: [],
+        total: 0,
+        page: 1,
+        pageSize: 12,
+        pages: 1,
+        dshVersion: '0.2.2',
+      },
+    }),
+  );
+  await page.route('**/api/v1/stats', route =>
+    route.fulfill({
+      json: {
+        plugins: 0,
+        versions: 0,
+        sources: 0,
+        lastSuccessfulAt: null,
+        dshVersion: '0.2.2',
+      },
+    }),
+  );
+  await page.route('**/api/v1/tags', route =>
+    route.fulfill({
+      json: [
+        {tag: 'install-verified', count: 300},
+        {tag: 'risk-low', count: 300},
+      ],
+    }),
+  );
+  await page.route('**/api/v1/sources', route => route.fulfill({json: []}));
+  await page.route('**/api/v1/auth/session', route =>
+    route.fulfill({status: 401, json: {message: 'unauthenticated'}}),
+  );
+  await page.route('**/api/v1/identity/session', route =>
+    route.fulfill({status: 401, json: {message: 'unauthenticated'}}),
+  );
+
+  await page.goto('/?tag=install-verified');
+  const filter = page.getByRole('button', {name: /risk-low/});
+  await expect(filter).toBeVisible();
+  await filter.scrollIntoViewIfNeeded();
+  const scrollBefore = await page.evaluate(() => window.scrollY);
+  expect(scrollBefore).toBeGreaterThan(0);
+
+  await filter.click();
+  await expect(page).toHaveURL(/tag=risk-low/);
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBe(scrollBefore);
+});
+
 test('mobile navigation and core pages do not overflow', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await page.goto('/');

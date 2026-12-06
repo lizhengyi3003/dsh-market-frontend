@@ -96,7 +96,9 @@ export const router = createRouter({
       meta: {title: '页面不存在'},
     },
   ],
-  scrollBehavior: (_to, _from, saved) => saved || {top: 0},
+  scrollBehavior: (to, from, saved) =>
+    saved ||
+    (to.path === from.path && to.hash === from.hash ? false : {top: 0}),
 });
 router.beforeEach(async to => {
   if (!to.meta.requiresAdmin) return true;
