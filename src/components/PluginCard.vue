@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {Check, GitBranch, Package, Plus} from 'lucide-vue-next';
+import {Check, GitBranch, Package, Plus} from '@lucide/vue';
 import type {Plugin} from '../api/types';
 defineProps<{plugin: Plugin; selected?: boolean; index?: number}>();
 defineEmits<{compare: [id: string]; tag: [tag: string]}>();

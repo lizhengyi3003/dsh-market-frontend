@@ -1,12 +1,36 @@
 <script setup lang="ts">
-import {ref} from 'vue';
+import DisclosurePanel from '../components/DisclosurePanel.vue';
+import {computed, ref} from 'vue';
 import {useQuery} from '@tanstack/vue-query';
-import {Database, Download, ShieldCheck, Trash2} from 'lucide-vue-next';
+import {
+  Database,
+  Download,
+  Plus,
+  Search,
+  ShieldCheck,
+  Trash2,
+} from '@lucide/vue';
 import {api, errorMessage, formatBytes, formatDate} from '../api/client';
 import type {CachePage} from '../api/types';
 import StatusPanel from '../components/StatusPanel.vue';
 import {useSession} from '../stores/session';
 const session = useSession();
+const keyword = ref('');
+const searchKeyword = ref('');
+const candidates = useQuery({
+  queryKey: ['cache-candidates', searchKeyword],
+  queryFn: () =>
+    api<{
+      items: {
+        id: string;
+        version: string;
+        plugin: {id: string; title: string; packageName: string};
+      }[];
+    }>(
+      `/admin/cache/versions?keyword=${encodeURIComponent(searchKeyword.value)}`,
+    ),
+  enabled: computed(() => searchKeyword.value.length > 0),
+});
 const cache = useQuery({
   queryKey: ['cache'],
   queryFn: () => api<CachePage>('/cache'),
@@ -24,7 +48,7 @@ async function remove(id: string) {
   busy.value = id;
   error.value = '';
   try {
-    await api(`/cache/${id}`, {method: 'DELETE'});
+    await api(`/admin/cache/${id}`, {method: 'DELETE'});
     await cache.refetch();
   } catch (e) {
     error.value = errorMessage(e);
@@ -36,7 +60,7 @@ async function retry(id: string) {
   busy.value = id;
   error.value = '';
   try {
-    await api('/cache/jobs', {
+    await api('/admin/cache/jobs', {
       method: 'POST',
       body: JSON.stringify({version_id: id}),
     });
@@ -84,13 +108,62 @@ async function retry(id: string) {
   </div>
   <div class="info-banner">
     <ShieldCheck :size="20" /><span
-      >在插件详情中选择 npm
-      版本可发起缓存。支持断点续传、同文件任务合并和按最近使用时间回收空间。</span
+      >缓存任务只在管理后台执行。安装文件通过上游完整性哈希验证后才会提供下载。</span
     >
   </div>
   <p v-if="error" class="error-message" role="alert">
     {{ error }}
   </p>
+  <section v-if="session.permissions.includes('cache.manage')" class="panel">
+    <h2>查找并缓存 npm 版本</h2>
+    <form class="search-bar" @submit.prevent="searchKeyword = keyword.trim()">
+      <input
+        v-model="keyword"
+        type="search"
+        maxlength="120"
+        placeholder="插件名称或 npm 包名"
+        aria-label="搜索可缓存的 npm 插件"
+      />
+      <button class="button secondary compact">
+        <Search :size="15" />搜索
+      </button>
+    </form>
+    <p
+      v-if="searchKeyword && candidates.isError.value"
+      class="error-message"
+      role="alert"
+    >
+      {{ errorMessage(candidates.error.value) }}
+    </p>
+    <div v-else-if="candidates.data.value?.items.length" class="cache-list">
+      <article
+        v-for="version in candidates.data.value.items"
+        :key="version.id"
+        class="cache-row"
+      >
+        <div class="section-heading">
+          <div>
+            <strong>{{ version.plugin.title }}</strong>
+            <p class="muted">
+              {{ version.plugin.packageName }} · {{ version.version }}
+            </p>
+          </div>
+          <button
+            class="button secondary compact"
+            :disabled="!!busy"
+            @click="retry(version.id)"
+          >
+            <Plus :size="14" />{{
+              busy === version.id ? '正在提交…' : '缓存并校验'
+            }}
+          </button>
+        </div>
+      </article>
+    </div>
+    <p v-else-if="searchKeyword && !candidates.isPending.value" class="muted">
+      没有找到匹配的 npm 版本。
+    </p>
+  </section>
   <section class="panel">
     <div class="section-heading">
       <h2>安装文件</h2>
@@ -105,7 +178,7 @@ async function retry(id: string) {
     /><StatusPanel
       v-else-if="!cache.data.value?.items.length"
       title="还没有缓存文件"
-      detail="前往插件详情，选择一个真实 npm 版本进行缓存与校验。"
+      detail="搜索目录中的 npm 包名或插件名称，选择版本后创建校验任务。"
     >
       <RouterLink to="/" class="button secondary">浏览插件</RouterLink>
     </StatusPanel>
@@ -141,8 +214,8 @@ async function retry(id: string) {
         <p v-if="artifact.error" class="error-message">
           {{ artifact.error }}
         </p>
-        <details v-if="artifact.expectedHash">
-          <summary>完整性校验记录</summary>
+        <DisclosurePanel v-if="artifact.expectedHash">
+          <template #summary>完整性校验记录</template>
           <dl class="metadata-list">
             <dt>预期哈希 · 来自上游</dt>
             <dd class="break-all mono">
@@ -153,7 +226,7 @@ async function retry(id: string) {
               {{ artifact.actualHash || '尚未完成校验' }}
             </dd>
           </dl>
-        </details>
+        </DisclosurePanel>
         <div class="row-actions">
           <a
             v-if="artifact.status === 'ready'"
@@ -161,7 +234,10 @@ async function retry(id: string) {
             class="button secondary compact"
             ><Download :size="14" />下载已校验文件</a
           ><button
-            v-if="session.authenticated && artifact.status === 'failed'"
+            v-if="
+              session.permissions.includes('cache.manage') &&
+              artifact.status === 'failed'
+            "
             class="button secondary compact"
             :disabled="!!busy"
             @click="retry(artifact.versionId || artifact.version.id)"
@@ -169,7 +245,7 @@ async function retry(id: string) {
             恢复下载</button
           ><button
             v-if="
-              session.authenticated &&
+              session.permissions.includes('cache.manage') &&
               ['ready', 'failed'].includes(artifact.status)
             "
             class="button subtle compact"

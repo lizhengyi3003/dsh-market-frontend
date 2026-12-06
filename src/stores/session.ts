@@ -4,24 +4,40 @@ import {api} from '../api/client';
 
 export const useSession = defineStore('session', () => {
   const authenticated = ref(false);
+  const user = ref<{id: string; email: string} | null>(null);
+  const permissions = ref<string[]>([]);
   async function check() {
     try {
-      await api('/auth/session');
+      const session = await api<{
+        authenticated: boolean;
+        user: {id: string; email: string} | null;
+        permissions: string[];
+      }>('/auth/session');
       authenticated.value = true;
+      user.value = session.user;
+      permissions.value = session.permissions;
     } catch {
       authenticated.value = false;
+      user.value = null;
+      permissions.value = [];
     }
   }
-  async function login(password: string) {
+  async function login(
+    email: string | undefined,
+    password: string,
+    verification?: {email: string; challengeId: string; code: string},
+  ) {
     await api('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({password}),
+      body: JSON.stringify({email, password, ...verification}),
     });
-    authenticated.value = true;
+    await check();
   }
   async function logout() {
     await api('/auth/logout', {method: 'POST'});
     authenticated.value = false;
+    user.value = null;
+    permissions.value = [];
   }
-  return {authenticated, check, login, logout};
+  return {authenticated, user, permissions, check, login, logout};
 });

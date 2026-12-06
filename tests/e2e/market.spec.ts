@@ -54,15 +54,13 @@ test('mobile navigation and core pages do not overflow', async ({page}) => {
   await page.getByRole('button', {name: '打开导航'}).click();
   await page
     .getByRole('navigation')
-    .getByRole('link', {name: '同步中心'})
+    .getByRole('link', {name: '目录状态'})
     .click();
   await expect(
-    page.getByRole('heading', {name: '同步中心', exact: true}),
+    page.getByRole('heading', {name: '目录状态', exact: true}),
   ).toBeVisible();
   await page.goto('/cache');
-  await expect(
-    page.getByRole('heading', {name: '文件缓存', exact: true}),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', {name: /让好用的插件/})).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -78,20 +76,52 @@ test('mobile navigation and core pages do not overflow', async ({page}) => {
   ).toBeVisible();
 });
 
-test('admin login preserves credentials outside browser storage', async ({
+test('administrator login has no public bootstrap or role-promotion path', async ({
   page,
 }) => {
-  test.skip(
-    !process.env.E2E_ADMIN_PASSWORD,
-    'Set an environment password to exercise the administrator session.',
+  await page.route('**/api/v1/auth/options', route =>
+    route.fulfill({
+      json: {
+        emailAvailable: true,
+        captchaAvailable: true,
+      },
+    }),
   );
-  await page.goto('/admin');
-  await page.getByLabel('管理员密码').fill(process.env.E2E_ADMIN_PASSWORD!);
-  await page.getByRole('button', {name: '登录控制台', exact: true}).click();
-  await expect(page.getByRole('heading', {name: '添加真实来源'})).toBeVisible();
-  const cookie = (await page.context().cookies()).find(
-    x => x.name === 'dsh_admin',
+  await page.route('**/api/v1/auth/session', route =>
+    route.fulfill({status: 401, json: {message: 'unauthenticated'}}),
   );
-  expect(cookie?.httpOnly).toBe(true);
+  await page.route('**/api/v1/identity/captcha', route =>
+    route.fulfill({
+      json: {
+        captchaKey: 'opaque-captcha-key-123456',
+        image: 'data:image/png;base64,aGVsbG8=',
+        thumb: 'data:image/png;base64,aGVsbG8=',
+        width: 300,
+        height: 220,
+        thumbWidth: 60,
+        thumbHeight: 60,
+      },
+    }),
+  );
+  await page.goto('/admin/login');
+  await expect(page.getByLabel('管理员账号密码')).toBeVisible();
+  await expect(page.getByLabel('邮箱地址')).toBeVisible();
+  await expect(page.getByText(/首次设置|引导密码|提升为管理员/)).toHaveCount(0);
+  await expect(
+    page.getByRole('button', {name: '验证并进入管理后台'}),
+  ).toHaveCount(0);
   expect(await page.evaluate(() => Object.keys(localStorage).length)).toBe(0);
+});
+
+test('market visitors cannot navigate to or query private operations data', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const navigation = page.getByRole('navigation', {name: '市场导航'});
+  await expect(navigation.getByRole('link', {name: '同步任务'})).toHaveCount(0);
+  await expect(navigation.getByRole('link', {name: '文件缓存'})).toHaveCount(0);
+  const sync = await page.request.get('/api/v1/admin/sync/status');
+  const cache = await page.request.get('/api/v1/admin/cache');
+  expect(sync.status()).toBe(401);
+  expect(cache.status()).toBe(401);
 });

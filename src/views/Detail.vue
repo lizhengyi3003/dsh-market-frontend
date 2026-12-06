@@ -6,17 +6,14 @@ import {
   ArrowLeft,
   Check,
   Copy,
-  Database,
   ExternalLink,
   GitBranch,
   Package,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import {api, errorMessage, formatDate} from '../api/client';
 import type {Plugin} from '../api/types';
 import StatusPanel from '../components/StatusPanel.vue';
-import {useSession} from '../stores/session';
 const route = useRoute();
-const session = useSession();
 const plugin = useQuery({
   queryKey: computed(() => ['plugin', route.params.id]),
   queryFn: () => api<Plugin>(`/plugins/${route.params.id}`),
@@ -38,9 +35,7 @@ const command = computed(() => {
   return `dsh plugin --profile <你的配置名> add '${s.type === 'npm' ? `${p.packageName}@${v.version}` : `git+${s.url}#${s.commit}${s.path ? `&path:/${s.path}` : ''}`}'`;
 });
 const copied = ref(false),
-  actionError = ref(''),
-  caching = ref(false),
-  cacheMessage = ref('');
+  actionError = ref('');
 async function copy() {
   try {
     await navigator.clipboard.writeText(command.value);
@@ -48,22 +43,6 @@ async function copy() {
     setTimeout(() => (copied.value = false), 1800);
   } catch {
     actionError.value = '无法自动复制，请手动选择安装命令。';
-  }
-}
-async function cache() {
-  if (!version.value) return;
-  caching.value = true;
-  actionError.value = '';
-  try {
-    await api('/cache/jobs', {
-      method: 'POST',
-      body: JSON.stringify({version_id: version.value.id}),
-    });
-    cacheMessage.value = '缓存任务已提交，可在文件缓存页面查看进度。';
-  } catch (e) {
-    actionError.value = errorMessage(e);
-  } finally {
-    caching.value = false;
   }
 }
 </script>
@@ -176,21 +155,6 @@ async function cache() {
           </dl>
           <p class="notice">
             目录来源可追溯。安装前请检查插件权限；兼容信息未知时，请在独立配置中验证。
-          </p>
-          <button
-            v-if="
-              session.authenticated && version?.installSource.type === 'npm'
-            "
-            class="button secondary full-width"
-            :disabled="caching"
-            @click="cache"
-          >
-            <Database :size="16" />{{
-              caching ? '正在提交…' : '缓存并校验该版本'
-            }}
-          </button>
-          <p v-if="cacheMessage" class="success-message" role="status">
-            {{ cacheMessage }}
           </p>
           <p v-if="actionError" class="error-message" role="alert">
             {{ actionError }}

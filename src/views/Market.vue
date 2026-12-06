@@ -12,11 +12,12 @@ import {
   SlidersHorizontal,
   Sparkles,
   X,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import {api, errorMessage, formatDate} from '../api/client';
 import type {CatalogPage, Source, Stats} from '../api/types';
 import PluginCard from '../components/PluginCard.vue';
 import StatusPanel from '../components/StatusPanel.vue';
+import SelectMenu from '../components/SelectMenu.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -194,34 +195,27 @@ const hasFilters = computed(() =>
         </button>
       </div>
       <div class="filter-selects">
-        <SlidersHorizontal :size="15" /><label
-          class="sr-only"
-          for="source-filter"
-          >筛选来源</label
-        ><select
-          id="source-filter"
-          :value="query.source_id"
-          @change="
-            filter('source_id', ($event.target as HTMLSelectElement).value)
-          "
-        >
-          <option value="">所有来源</option>
-          <option
-            v-for="source in sources.data.value"
-            :key="source.id"
-            :value="source.id"
-          >
-            {{ source.name }}
-          </option></select
-        ><label class="sr-only" for="sort-filter">排序方式</label
-        ><select
-          id="sort-filter"
-          :value="query.sort"
-          @change="filter('sort', ($event.target as HTMLSelectElement).value)"
-        >
-          <option value="synced">最近同步</option>
-          <option value="name">名称排序</option>
-        </select>
+        <SlidersHorizontal :size="15" /><SelectMenu
+          label="筛选来源"
+          :model-value="query.source_id"
+          :options="[
+            {value: '', label: '所有来源'},
+            ...(sources.data.value || []).map(source => ({
+              value: source.id,
+              label: source.name,
+            })),
+          ]"
+          @update:model-value="filter('source_id', $event)"
+        />
+        <SelectMenu
+          label="排序方式"
+          :model-value="query.sort"
+          :options="[
+            {value: 'synced', label: '最近同步'},
+            {value: 'name', label: '名称排序'},
+          ]"
+          @update:model-value="filter('sort', $event)"
+        />
       </div>
     </div>
     <div v-if="hasFilters" class="active-filters">
@@ -251,8 +245,10 @@ const hasFilters = computed(() =>
         >前往同步中心</RouterLink
       >
     </StatusPanel>
-    <div
+    <TransitionGroup
       v-else
+      tag="div"
+      name="catalog"
       class="plugin-grid"
       :class="{refreshing: catalog.isFetching.value}"
     >
@@ -265,7 +261,7 @@ const hasFilters = computed(() =>
         @compare="compare"
         @tag="filter('tag', $event)"
       />
-    </div>
+    </TransitionGroup>
     <div
       v-if="catalog.data.value && catalog.data.value.pages > 1"
       class="pagination"
@@ -294,16 +290,18 @@ const hasFilters = computed(() =>
       </div>
     </div>
   </section>
-  <div v-if="selected.length" class="compare-tray">
-    <span
-      >已选择 <strong>{{ selected.length }}</strong> / 4 款插件</span
-    ><button class="text-button" @click="selected = []">清空</button
-    ><RouterLink
-      :to="{path: '/compare', query: {ids: selected.join(',')}}"
-      class="button primary"
-      :aria-disabled="selected.length < 2"
-      :class="{disabled: selected.length < 2}"
-      >比较插件</RouterLink
-    >
-  </div>
+  <Transition name="tray"
+    ><div v-if="selected.length" class="compare-tray">
+      <span
+        >已选择 <strong>{{ selected.length }}</strong> / 4 款插件</span
+      ><button class="text-button" @click="selected = []">清空</button
+      ><RouterLink
+        :to="{path: '/compare', query: {ids: selected.join(',')}}"
+        class="button primary"
+        :aria-disabled="selected.length < 2"
+        :class="{disabled: selected.length < 2}"
+        >比较插件</RouterLink
+      >
+    </div></Transition
+  >
 </template>

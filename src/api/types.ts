@@ -18,10 +18,11 @@ export interface Source {
   name: string;
   url: string;
   kind: string;
-  enabled: boolean;
-  maxEntries: number;
-  lastSuccessfulAt: string | null;
-  priority: number;
+  enabled?: boolean;
+  maxEntries?: number;
+  lastSuccessfulAt?: string | null;
+  priority?: number;
+  pluginCount?: number;
   _count?: {plugins: number};
   syncs?: SyncTask[];
 }
@@ -54,8 +55,6 @@ export interface Stats {
   versions: number;
   sources: number;
   lastSuccessfulAt: string | null;
-  cachedBytes: string;
-  cacheHits: number;
   dshVersion: string;
 }
 export interface SyncTask {
@@ -112,6 +111,11 @@ export interface AgentRun {
   answer: string | null;
   error: string | null;
   model: string;
+  webSearch: boolean;
+  reasoningEffort: string;
+  fast: boolean;
+  serviceTier: string | null;
+  sources: {title: string; url: string}[];
   createdAt: string;
   calls: {
     id: string;
