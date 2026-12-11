@@ -84,3 +84,7 @@ Google TypeScript 风格原则与仓库格式化规则见 [CONTRIBUTING](CONTRIB
 [文档导航](docs/wiki/Home.md) · [GitHub Wiki](https://github.com/lizhengyi3003/dsh-market-frontend/wiki)。Wiki 源文件与代码一同版本管理。
 
 完整代码、安全、布局、边缘规则和部署复核记录见 [docs/AUDIT.md](docs/AUDIT.md)。
+
+## 项目维护
+
+[开发与自动化约定](docs/DEVELOPMENT.md) · [项目导航](https://github.com/lizhengyi3003)
