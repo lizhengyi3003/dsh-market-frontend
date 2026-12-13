@@ -5,7 +5,9 @@ const productionBackendOrigin = 'https://dsh-market-origin.feichuan.ltd';
 
 export default ({mode}: ConfigContext) => {
   if (mode === 'preview') {
-    throw new Error('Cloudflare preview deployments are disabled for this project');
+    throw new Error(
+      'Cloudflare preview deployments are disabled for this project',
+    );
   }
 
   const production = mode === 'production';
