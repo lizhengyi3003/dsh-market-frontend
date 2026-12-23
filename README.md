@@ -16,7 +16,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-打开 http://127.0.0.1:4300 ，Vite 将 `/api`、`/npm` 和 `/marketplace.json` 代理到 http://127.0.0.1:4311 。先按后端 README 运行数据库、API 和 Worker。后端 `PUBLIC_URL` 设置为前端实际 origin。完整生产环境通过后端仓库的 Compose 管理，前端独立构建和发布镜像。
+打开 http://127.0.0.1:4300 ，Vite 将 `/api`、`/npm` 和 `/marketplace.json` 代理到 http://127.0.0.1:4311 。先按后端 README 运行数据库、API 和 Worker。后端 `PUBLIC_URL` 设置为前端实际 origin。生产 API、数据库与后台任务由后端仓库的 Compose 管理，前端由 Cloudflare Worker 提供。
 
 ## 页面与结构
 
@@ -75,7 +75,11 @@ pnpm test:e2e:isolated
 
 ## 发布与许可证
 
-GitHub Actions 完成检查后构建不带密钥的 Nginx 镜像，推送 GHCR 的完整提交 SHA 标签，再调用服务器受限发布脚本只更新 web 服务。API 和 Worker 由后端仓库发布。服务器以明确前后端镜像版本组成一次部署，恢复步骤见后端运维文档。
+仅推送到 `main` 且检查通过后，GitHub Actions 才使用 `production` 环境的 `DSH_MARKET_WORKER_API_TOKEN` 发布 `dsh-market-frontend`。预览发布已禁用。PR 只用模拟响应验证发布检查，可在本地运行 `node --test tests/integration/cloudflare-release.test.mjs`。
+
+生产源站的 `CF_ACCESS_CLIENT_ID` 和 `CF_ACCESS_CLIENT_SECRET` 由 Worker 保存。锁定版本的 `cf deploy` 根据 `bindings.secret()` [继承已有绑定](https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#inherit-bindings)。请勿从 GitHub 重新注入这两项值。发布前要求最新上传版本承载全部流量，源站地址正确且两项绑定均为 `secret_text`。首次部署、绑定缺失或版本不一致时流程停止，由运维单独确认和处理。发布期间请勿并行修改 Worker。
+
+发布后核对活动版本的提交标签，再匿名检查插件列表、统计、健康、就绪、管理接口的 401 JSON 以及源站的 Access 拒绝页。遇到重定向或安全挑战时检查失败。此时新版本可能已经生效，先核对活动版本和失败路径，再决定是否回退。流程不会自动重发或回滚。
 
 Google TypeScript 风格原则与仓库格式化规则见 [CONTRIBUTING](CONTRIBUTING.md)。原创代码采用 AGPL-3.0-only，第三方依赖保留各自许可证。项目使用 Codex/AI 辅助实现和验证；展示数据与工具结果来自真实后端。
 
