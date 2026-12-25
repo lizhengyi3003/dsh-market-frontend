@@ -79,7 +79,7 @@ pnpm test:e2e:isolated
 
 生产源站的 `CF_ACCESS_CLIENT_ID` 和 `CF_ACCESS_CLIENT_SECRET` 由 Worker 保存。锁定版本的 `cf deploy` 根据 `bindings.secret()` [继承已有绑定](https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#inherit-bindings)。请勿从 GitHub 重新注入这两项值。发布前要求最新上传版本承载全部流量，源站地址正确且两项绑定均为 `secret_text`。首次部署、绑定缺失或版本不一致时流程停止，由运维单独确认和处理。发布期间请勿并行修改 Worker。
 
-发布后核对活动版本的提交标签，再匿名检查插件列表、统计、健康、就绪、管理接口的 401 JSON 以及源站的 Access 拒绝页。遇到重定向或安全挑战时检查失败。此时新版本可能已经生效，先核对活动版本和失败路径，再决定是否回退。流程不会自动重发或回滚。
+发布后核对活动版本的提交标签，再匿名检查插件列表、统计、健康、就绪、管理接口的 401 JSON 以及源站的 Access 拒绝页。遇到重定向或安全挑战时检查失败。此时新版本可能已经生效，先核对活动版本和失败路径，再决定是否回退。流程不会自动重发或回滚。 匿名检查会逐项收齐六个接口的结果，每项包含请求及响应体读取的 10 秒超时和 64 KiB 响应体上限。日志仅包含接口代号、HTTP 状态、归一化媒体类型、挑战标记、已知页面特征、1010 错误码以及固定结果类别，不输出响应正文或任意头部。页面特征仅供诊断，不能据此确定拦截原因。任一错误、超时、超限或挑战均令最终检查失败。
 
 Google TypeScript 风格原则与仓库格式化规则见 [CONTRIBUTING](CONTRIBUTING.md)。原创代码采用 AGPL-3.0-only，第三方依赖保留各自许可证。项目使用 Codex/AI 辅助实现和验证；展示数据与工具结果来自真实后端。
 

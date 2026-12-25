@@ -1,5 +1,7 @@
 import process from 'node:process';
 import {log} from 'node:console';
+import {setTimeout, clearTimeout} from 'node:timers';
+import {TextDecoder} from 'node:util';
 import config from '../cloudflare.config.ts';
 
 const site = 'https://dsh-market.feichuan.ltd';
@@ -73,59 +75,175 @@ function count(value) {
   return Number.isSafeInteger(value) && value >= 0;
 }
 
-export async function checkAnonymous(request) {
-  async function check(path, status, valid) {
-    const response = await request(site + path, options());
-    const cache = response.headers
-      .get('cache-control')
-      ?.toLowerCase()
-      .split(/\s*,\s*/);
-    const type = response.headers.get('content-type') ?? '';
-    if (
-      response.status !== status ||
-      !/^application\/json(?:;|$)/i.test(type) ||
-      !cache?.includes('private') ||
-      !cache.includes('no-store') ||
-      !valid(await response.json().catch(() => null))
-    ) {
-      throw new Error(
-        `${path}: expected private, no-store JSON ${status} (HTTP ${response.status})`,
-      );
-    }
-  }
-  await check(
-    '/api/v1/plugins?page=1&page_size=1',
+const probes = [
+  [
+    'plugins',
+    site + '/api/v1/plugins?page=1&page_size=1',
     200,
     body => Array.isArray(body?.items) && count(body.total),
-  );
-  await check(
-    '/api/v1/stats',
+  ],
+  [
+    'stats',
+    site + '/api/v1/stats',
     200,
     body => count(body?.plugins) && count(body.versions) && count(body.sources),
-  );
-  await check(
-    '/healthz',
+  ],
+  [
+    'health',
+    site + '/healthz',
     200,
     body => body?.status === 'ok' && body.service === 'dsh-market',
-  );
-  await check('/readyz', 200, body => body?.status === 'ready');
-  await check(
-    '/api/v1/admin/overview',
+  ],
+  ['ready', site + '/readyz', 200, body => body?.status === 'ready'],
+  [
+    'admin',
+    site + '/api/v1/admin/overview',
     401,
     body => typeof body?.message === 'string',
-  );
+  ],
+  ['origin', origin + '/readyz', 401],
+];
+const bodyLimit = 64 * 1024;
 
-  const denied = await request(origin + '/readyz', options());
-  if (
-    denied.status !== 401 ||
-    denied.headers.get('cf-mitigated') === 'challenge' ||
-    !/^text\/html(?:;|$)/i.test(denied.headers.get('content-type')) ||
-    !(await denied.text()).includes('Cloudflare Access')
-  ) {
-    throw new Error(
-      `Expected Cloudflare Access to deny anonymous origin requests (HTTP ${denied.status})`,
+class SmokeFailure extends Error {}
+
+async function inspect(request, probe, timeoutMs) {
+  const [endpoint, url, status, valid] = probe;
+  const result = {
+    endpoint,
+    http: null,
+    media: 'other',
+    challenge: false,
+    accessPage: false,
+    securityPage: false,
+    cloudflareCode: null,
+    passed: false,
+    failure: null,
+  };
+  const controller = new globalThis.AbortController();
+  let reader;
+  let phase = 'request';
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const error = new SmokeFailure('timeout');
+      controller.abort(error);
+      reject(error);
+    }, timeoutMs);
+  });
+
+  async function receive() {
+    const response = await request(url, {
+      redirect: 'manual',
+      signal: controller.signal,
+    });
+    if (controller.signal.aborted) {
+      void response.body?.cancel().catch(() => {});
+      throw new SmokeFailure('timeout');
+    }
+    result.http = response.status;
+    const media = response.headers
+      .get('content-type')
+      ?.split(';')[0]
+      .trim()
+      .toLowerCase();
+    result.media =
+      media === 'application/json'
+        ? 'json'
+        : media === 'text/html'
+          ? 'html'
+          : 'other';
+    result.challenge = response.headers.get('cf-mitigated') === 'challenge';
+    phase = 'body';
+    reader = response.body?.getReader();
+    if (Number(response.headers.get('content-length')) > bodyLimit) {
+      throw new SmokeFailure('body_limit');
+    }
+    const buffer = new Uint8Array(bodyLimit);
+    let size = 0;
+    while (reader) {
+      const {done, value} = await reader.read();
+      controller.signal.throwIfAborted();
+      if (done) break;
+      if (value.byteLength > bodyLimit - size)
+        throw new SmokeFailure('body_limit');
+      buffer.set(value, size);
+      size += value.byteLength;
+    }
+    const text = new TextDecoder('utf-8', {fatal: true}).decode(
+      buffer.subarray(0, size),
     );
+    if (result.media === 'html') {
+      // Indicators describe the response only. They do not attribute a cause.
+      result.accessPage = text.includes('Cloudflare Access');
+      result.securityPage =
+        /\/cdn-cgi\/challenge-platform\/|Attention Required!\s*\|\s*Cloudflare|Sorry, you have been blocked/i.test(
+          text,
+        );
+      if (/\berror\s*(?:code\s*)?[:#]?\s*1010\b/i.test(text))
+        result.cloudflareCode = 1010;
+    }
+    if (result.http !== status || result.challenge)
+      throw new SmokeFailure('contract');
+    if (endpoint === 'origin') {
+      if (
+        result.media !== 'html' ||
+        !result.accessPage ||
+        result.securityPage ||
+        result.cloudflareCode !== null
+      ) {
+        throw new SmokeFailure('contract');
+      }
+    } else {
+      const cache = response.headers
+        .get('cache-control')
+        ?.toLowerCase()
+        .split(/\s*,\s*/);
+      if (
+        result.media !== 'json' ||
+        !cache?.includes('private') ||
+        !cache.includes('no-store')
+      ) {
+        throw new SmokeFailure('contract');
+      }
+      let body;
+      try {
+        body = JSON.parse(text);
+      } catch {
+        throw new SmokeFailure('invalid_json');
+      }
+      if (!valid(body)) throw new SmokeFailure('contract');
+    }
   }
+
+  try {
+    await Promise.race([receive(), deadline]);
+    result.passed = true;
+  } catch (error) {
+    // Never expose fetch errors, headers, JSON fields or HTML from the response.
+    result.failure = error instanceof SmokeFailure ? error.message : phase;
+  } finally {
+    clearTimeout(timer);
+    controller.abort();
+    if (reader) void reader.cancel().catch(() => {});
+  }
+  return result;
+}
+
+export async function checkAnonymous(
+  request,
+  {report = value => log(JSON.stringify(value)), timeoutMs = 10000} = {},
+) {
+  let failures = 0;
+  for (const probe of probes) {
+    const result = await inspect(request, probe, timeoutMs);
+    report(result);
+    if (!result.passed) failures++;
+  }
+  if (failures)
+    throw new Error(
+      `Anonymous release checks failed: ${failures}/${probes.length}`,
+    );
 }
 
 if (import.meta.main) {
