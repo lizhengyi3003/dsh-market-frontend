@@ -9,7 +9,7 @@ Vue 3 + TypeScript 的 DSH 插件市场。支持真实本地目录的搜索、�
 
 ## 启动
 
-Node.js 24.19.0、pnpm 12.15.0。具体依赖由锁文件固定。
+Node.js 24.23.0、pnpm 12.15.0。具体依赖由锁文件固定。
 
 ```sh
 pnpm install --frozen-lockfile
